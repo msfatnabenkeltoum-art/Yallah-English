@@ -1,0 +1,63 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor and plugins
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps \
+            @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 \
+            @capacitor/app@^7 @capacitor/local-notifications@^7 \
+            @capacitor-community/text-to-speech@^6 \
+            @capacitor-community/speech-recognition@^7
+
+      - name: Create Android project
+        run: |
+          npx cap add android
+          node scripts/patch-native.js
+
+      - name: App icons
+        continue-on-error: true
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps @capacitor/assets
+          npx capacitor-assets generate --android --assetPath resources
+
+      - name: Build APK
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../YallahEnglish.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YallahEnglish-apk
+          path: YallahEnglish.apk
+
+      - name: Publish as a release (easy download from the phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Yallah English build ${{ github.run_number }}
+          files: YallahEnglish.apk
