@@ -1,0 +1,14 @@
+{
+  "name": "yallah-english",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Yallah English - learn English in Darija or Fusha",
+  "scripts": {
+    "setup": "npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios @capacitor/app @capacitor/local-notifications @capacitor-community/text-to-speech @capacitor-community/speech-recognition @capacitor/assets",
+    "add:android": "npx cap add android && node scripts/patch-native.js && npx capacitor-assets generate --android",
+    "add:ios": "npx cap add ios && node scripts/patch-native.js && npx capacitor-assets generate --ios",
+    "sync": "npx cap sync",
+    "android": "npx cap sync android && npx cap open android",
+    "ios": "npx cap sync ios && npx cap open ios"
+  }
+}

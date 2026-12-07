@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f5f1e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Yallah English">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Yallah English</title>
+<style>
+/* Calm, eye-friendly palette: warm paper by day, soft slate by night. Low saturation, no pure black/white. */
+:root{
+  --bg:#f5f1e8; --card:#fffdf7; --card2:#ece6d8; --line:#ddd5c3;
+  --txt:#2f2b26; --muted:#7a7266; --pri:#2f8f83; --priD:#246f66; --priSoft:#d9ece8;
+  --ok:#4c9a6a; --okSoft:#dcefe2; --bad:#c9655b; --badSoft:#f6e0dc; --gold:#c9962c; --fire:#d9823f;
+  --shadow:0 2px 0 rgba(60,50,30,.10);
+}
+:root[data-theme=dark]{
+  --bg:#1e2227; --card:#272c33; --card2:#313740; --line:#3b424c;
+  --txt:#e4e1da; --muted:#9aa1a9; --pri:#5bb3a6; --priD:#3f8c81; --priSoft:#24403c;
+  --ok:#6db487; --okSoft:#23392b; --bad:#d98478; --badSoft:#45292a; --gold:#d8b25c; --fire:#e09a5e;
+  --shadow:0 2px 0 rgba(0,0,0,.25);
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font:17px/1.6 "Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;overflow:hidden}
+.en{direction:ltr;unicode-bidi:isolate;font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+#app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+.screen{flex:1;display:none;flex-direction:column;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+.screen>*{flex-shrink:0}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit;font-size:inherit}
+button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.btn{background:var(--pri);color:#fff;font-size:18px;font-weight:700;padding:14px;border-radius:16px;min-height:52px;
+  box-shadow:0 3px 0 var(--priD);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--priD)}
+.btn.ghost{background:var(--card);color:var(--txt);box-shadow:var(--shadow);border:1px solid var(--line)}
+.btn.ok{background:var(--ok);box-shadow:none}
+.btn.bad{background:var(--bad);box-shadow:none}
+.btn:disabled{opacity:.45}
+.x{background:none;font-size:24px;color:var(--muted);padding:6px 10px;min-width:44px;min-height:44px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;display:flex;gap:6px;align-items:center;font-size:15px;min-height:40px}
+.brand{font-size:22px;font-weight:800}
+.brand span{color:var(--pri)}
+.hello{font-size:15px;color:var(--muted);margin:0 0 12px}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--pri);border-radius:99px;transition:width .4s}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-160%);background:var(--txt);color:var(--bg);padding:12px 18px;border-radius:14px;
+  font-weight:700;transition:transform .3s;z-index:9;max-width:90%;text-align:center;font-size:15px}
+.toast.on{transform:translate(-50%,0)}
+.conf{position:fixed;top:-20px;width:9px;height:13px;z-index:8;pointer-events:none;animation:fall linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.04)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.spk{background:var(--priSoft);color:var(--pri);border-radius:50%;width:52px;height:52px;font-size:24px;margin-top:10px}
+.spk.big{width:110px;height:110px;font-size:50px;margin:10px auto}
+.em{font-size:60px;line-height:1.15}
+.swatch{width:68px;height:68px;border-radius:50%;margin:0 auto;border:3px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ============ WELCOME ============ -->
+<style>
+.wel{margin:auto 0;text-align:center}
+.wel .logo{width:96px;height:96px;border-radius:24px;margin:0 auto 12px;display:block}
+.wel h1{font-size:26px;margin:0 0 6px}
+.wel p{color:var(--muted);margin:18px 0 10px;font-weight:700}
+.langs{display:grid;gap:12px}
+.lang{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;font-size:19px;font-weight:800;min-height:60px}
+.lang.sel{border-color:var(--pri);background:var(--priSoft)}
+.timein{font-size:22px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font-family:inherit}
+</style>
+<section class="screen" id="welcome">
+  <div class="wel">
+    <img class="logo" src="icons/icon-192.png" alt="">
+    <h1 data-t="welcome"></h1>
+    <p data-t="chooseLang"></p>
+    <div class="langs">
+      <button class="lang" data-lang="da">🇲🇦 <span data-t="darija"></span><div style="font-size:14px;font-weight:400;color:var(--muted)">شنو معنى هاد الكلمة؟</div></button>
+      <button class="lang" data-lang="fu">📖 <span data-t="fusha"></span><div style="font-size:14px;font-weight:400;color:var(--muted)">ما معنى هذه الكلمة؟</div></button>
+    </div>
+    <p data-t="remindAsk"></p>
+    <input type="time" class="timein" id="wTime" value="20:00">
+    <button class="btn" id="wStart" style="width:100%;margin-top:22px" data-t="start"></button>
+  </div>
+</section>
+
+<!-- ============ HOME ============ -->
+<style>
+.goal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px}
+.goal .row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:8px}
+.goal .bar>i{background:var(--gold)}
+.wod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.wod .em{font-size:42px}
+.wod .t{flex:1}
+.wod small{color:var(--gold);font-weight:700}
+.wod .w{font-size:23px;font-weight:800}
+.wod .d{color:var(--muted);font-size:15px}
+.wod .spk{margin:0}
+.quick{display:flex;gap:10px;margin-bottom:16px}
+.quick .btn{flex:1;font-size:16px}
+.levels{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.lv{flex:none;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 14px;text-align:center;min-width:72px}
+.lv b{display:block;font-size:18px}
+.lv small{font-size:11px;color:var(--muted)}
+.lv.sel{border-color:var(--pri);background:var(--priSoft)}
+.lv.lvlock{opacity:.5}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.unit{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 10px;text-align:center;position:relative}
+.unit:active{transform:scale(.98)}
+.unit .ico{font-size:38px;line-height:1.2}
+.unit .nm{font-weight:800;font-size:16px;margin-top:4px}
+.unit .sub{font-size:12px;color:var(--muted)}
+.unit .stars{margin-top:4px;font-size:15px;letter-spacing:2px}
+.unit.locked{opacity:.45}
+.unit.locked .ico{filter:grayscale(1)}
+.unit.next{border-color:var(--pri)}
+.lock{position:absolute;top:8px;left:10px;font-size:15px}
+</style>
+<section class="screen" id="home">
+  <div class="top">
+    <div class="brand">Yallah <span>English</span></div>
+    <div style="display:flex;gap:6px">
+      <div class="pill">🔥 <span id="streak">0</span></div>
+      <div class="pill">⭐ <span id="xp">0</span></div>
+      <button class="pill" id="setBtn" aria-label="settings">⚙️</button>
+    </div>
+  </div>
+  <div class="goal">
+    <div class="row"><span data-t="goal"></span><span><b id="goalTxt">0/40</b> XP</span></div>
+    <div class="bar"><i id="goalBar"></i></div>
+  </div>
+  <div class="wod" id="wod"></div>
+  <div class="quick">
+    <button class="btn" id="videosBtn" data-t="videos"></button>
+    <button class="btn ghost" id="reviewBtn" data-t="review"></button>
+  </div>
+  <div class="levels" id="levels"></div>
+  <p class="hello" id="hello"></p>
+  <div class="units" id="units"></div>
+</section>
+
+<!-- ============ UNIT MENU ============ -->
+<style>
+.uhead{text-align:center;margin:6px 0 18px}
+.uhead .ico{font-size:60px}
+.uhead h2{margin:4px 0 2px;font-size:25px}
+.uhead p{margin:0;color:var(--muted)}
+.choice{display:flex;flex-direction:column;gap:12px}
+.choice .btn{display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px}
+.choice .btn b{font-size:28px}
+.choice small{display:block;font-weight:400;font-size:13px;opacity:.85}
+</style>
+<section class="screen" id="unit">
+  <div class="top"><button class="x" data-go="home">→</button><div class="pill" id="uLevel"></div></div>
+  <div class="uhead"><div class="ico" id="uIco"></div><h2 id="uName"></h2><p id="uSub"></p></div>
+  <div class="choice">
+    <button class="btn ghost" id="explainBtn"><b>📢</b><div><span data-t="explain"></span><small data-t="explainSub"></small></div></button>
+    <button class="btn ghost" id="learnBtn"><b>📖</b><div><span data-t="learn"></span><small data-t="learnSub"></small></div></button>
+    <button class="btn" id="playBtn"><b>🎮</b><div><span data-t="play"></span><small data-t="playSub"></small></div></button>
+    <button class="btn ghost" id="speakBtn"><b>🎤</b><div><span data-t="speak"></span><small data-t="speakSub"></small></div></button>
+  </div>
+</section>
+
+<!-- ============ EXPLAIN ============ -->
+<style>
+.exp{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;font-size:18px;line-height:1.9}
+.vsrc{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+.exlist{display:grid;gap:10px;margin-top:10px}
+.exrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;text-align:start}
+.exrow .tt{flex:1}
+.exrow .e{font-weight:800;font-size:18px}
+.exrow .d{color:var(--muted);font-size:15px}
+.exrow .spk{margin:0;width:44px;height:44px;font-size:20px;flex:none}
+h3.sec{margin:20px 0 4px;font-size:17px;color:var(--muted)}
+</style>
+<section class="screen" id="explain">
+  <div class="top"><button class="x" data-go="unit">→</button><div class="brand" id="eTitle"></div></div>
+  <div class="exp" id="eText"></div>
+  <button class="btn" id="ePlay" style="margin-top:14px"></button>
+  <div class="vsrc" id="eSrc"></div>
+  <h3 class="sec" data-t="examples"></h3>
+  <div class="exlist" id="eList"></div>
+</section>
+
+<!-- ============ LEARN ============ -->
+<style>
+.lbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.lbar .bar{flex:1;height:12px}
+.counter{text-align:center;color:var(--muted);margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px 18px;text-align:center;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:320px}
+.card .em{font-size:86px}
+.card .w{font-size:36px;font-weight:800;margin-top:8px}
+.card .say{color:var(--gold);font-size:18px;margin-top:4px}
+.card .da{font-size:25px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.lnav{display:flex;gap:10px;margin-top:14px}
+.lnav .btn{flex:1}
+</style>
+<section class="screen" id="learn">
+  <div class="lbar"><button class="x" data-go="unit">✕</button><div class="bar"><i id="lBar"></i></div></div>
+  <div class="counter" id="lCount"></div>
+  <div class="card" id="lCard"></div>
+  <div class="lnav">
+    <button class="btn ghost" id="lPrev" data-t="prev"></button>
+    <button class="btn" id="lNext"></button>
+  </div>
+</section>
+
+<!-- ============ LESSON ============ -->
+<style>
+.combo{color:var(--fire);font-weight:800;min-width:44px;text-align:left}
+.qtitle{font-size:18px;font-weight:700;margin:2px 0 14px;color:var(--muted)}
+.prompt{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 16px;text-align:center;margin-bottom:16px}
+.prompt .w{font-size:32px;font-weight:800;margin-top:4px}
+.prompt .say{color:var(--gold);font-size:16px}
+.opts{display:grid;gap:10px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;font-size:19px;font-weight:700;text-align:center;min-height:56px}
+.opt.sel{border-color:var(--pri);background:var(--priSoft)}
+.opt.right{border-color:var(--ok);background:var(--okSoft)}
+.opt.wrong{border-color:var(--bad);background:var(--badSoft)}
+.opt.gone{visibility:hidden}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .opt{font-size:16px;padding:12px 6px}
+.build-ans{min-height:62px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:16px;direction:ltr}
+.build-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:18px;font-weight:700;min-height:44px}
+.chip.used{opacity:.2;pointer-events:none}
+.foot{margin-top:auto;padding-top:16px}
+.fb{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom));transform:translateY(110%);visibility:hidden;
+  transition:transform .25s,visibility .25s;border-radius:22px 22px 0 0;z-index:5;border-top:1px solid var(--line)}
+.fb.on{transform:none;visibility:visible}
+.fb.good{background:var(--okSoft)}
+.fb.no{background:var(--badSoft)}
+.fb h3{margin:0 0 2px;font-size:21px}
+.fb p{margin:0 0 12px;font-size:16px}
+.fb .btn{width:100%}
+</style>
+<section class="screen" id="lesson">
+  <div class="lbar"><button class="x" id="quitBtn">✕</button><div class="bar"><i id="qBar"></i></div><div class="combo" id="combo"></div></div>
+  <div class="qtitle" id="qTitle"></div>
+  <div id="qBody"></div>
+  <div class="foot"><button class="btn" id="checkBtn" style="width:100%;display:none" data-t="check"></button></div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<style>
+.res{text-align:center;margin:auto 0}
+.res .big{font-size:78px}
+.res h2{font-size:28px;margin:6px 0}
+.res .st{font-size:40px;letter-spacing:6px;margin:4px 0 12px}
+.stats{display:flex;gap:10px;justify-content:center;margin:14px 0 22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;min-width:88px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--muted)}
+</style>
+<section class="screen" id="result">
+  <div class="res">
+    <div class="big" id="rBig"></div>
+    <h2 id="rTitle"></h2>
+    <div class="st" id="rStars"></div>
+    <p id="rMsg" style="color:var(--muted)"></p>
+    <div class="stats">
+      <div class="stat"><b id="rXp">0</b><span>XP</span></div>
+      <div class="stat"><b id="rAcc">0%</b><span data-t="correctP"></span></div>
+      <div class="stat"><b id="rCombo">0</b><span data-t="bestCombo"></span></div>
+    </div>
+    <button class="btn" id="rHome" style="width:100%" data-t="cont"></button>
+    <button class="btn ghost" id="rAgain" style="width:100%;margin-top:12px" data-t="again"></button>
+  </div>
+</section>
+
+<!-- ============ VIDEOS ============ -->
+<style>
+.vlist{display:grid;gap:14px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:start;padding:0;position:relative}
+.vcard svg{display:block;width:100%;height:auto}
+.vcard .info{padding:10px 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vcard .info b{font-size:17px}
+.vcard .info span{color:var(--muted);font-size:13px}
+.vcard .done{position:absolute;top:10px;left:10px;background:var(--ok);color:#fff;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800}
+.vcard .lvl{position:absolute;top:10px;right:10px;background:#0008;color:#fff;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800}
+.vcard .play{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#0007;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;padding-left:4px}
+</style>
+<section class="screen" id="videos">
+  <div class="top"><button class="x" data-go="home">→</button><div class="brand" data-t="videos"></div></div>
+  <p class="hello" data-t="videosIntro"></p>
+  <div class="vlist" id="vlist"></div>
+</section>
+
+<!-- ============ PLAYER ============ -->
+<style>
+.stage{border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.stage svg{display:block;width:100%;height:auto}
+.bubble{position:absolute;top:8px;max-width:64%;background:#fffef9;color:#2f2b26;border-radius:14px;padding:6px 12px;font-weight:800;font-size:16px;opacity:0;transition:opacity .2s;direction:ltr;box-shadow:0 2px 6px #0002}
+.bubble.on{opacity:1}
+.bubble.l{left:8px}.bubble.r{right:8px}
+.subs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px;text-align:center;min-height:90px}
+.subs .e{font-size:21px;font-weight:800}
+.subs .d{color:var(--pri);font-size:18px;margin-top:4px}
+.vctl{display:flex;gap:10px;margin-top:12px;direction:ltr}
+.vctl button{background:var(--card);border:1px solid var(--line);border-radius:14px;height:52px;flex:1;font-size:21px}
+.vctl .main{background:var(--pri);color:#fff;border:0;flex:1.4}
+.vctl .cc{font-size:14px;font-weight:800}
+.vctl .cc.off{opacity:.4}
+.talk .mouth{animation:talk .18s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.3)}}
+.talk .body{animation:bob .4s infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+</style>
+<section class="screen" id="player">
+  <div class="lbar"><button class="x" id="vClose">✕</button><div class="bar"><i id="vBar"></i></div></div>
+  <div class="qtitle" id="vTitle" style="margin-top:0"></div>
+  <div class="stage" id="stage"></div>
+  <div class="subs" id="subs"></div>
+  <div class="vctl">
+    <button id="vPrev" aria-label="previous">⏮</button>
+    <button class="main" id="vPlay" aria-label="play">⏸</button>
+    <button id="vNext" aria-label="next">⏭</button>
+    <button class="cc" id="vCC" data-t="cc"></button>
+  </div>
+  <div id="vEnd" style="display:none;margin-top:14px">
+    <button class="btn" id="vQuiz" style="width:100%" data-t="vQuiz"></button>
+    <button class="btn ghost" id="vAgain" style="width:100%;margin-top:10px" data-t="vAgain"></button>
+  </div>
+</section>
+
+<!-- ============ SPEAK ============ -->
+<style>
+.mic{width:116px;height:116px;border-radius:50%;background:var(--bad);color:#fff;font-size:50px;margin:14px auto 6px;display:block}
+.mic.live{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,101,91,.5)}100%{box-shadow:0 0 0 24px rgba(201,101,91,0)}}
+.heard{text-align:center;min-height:52px;font-size:17px;color:var(--muted)}
+.heard b{color:var(--txt)}
+</style>
+<section class="screen" id="speakS">
+  <div class="lbar"><button class="x" data-go="unit">✕</button><div class="bar"><i id="sBar"></i></div></div>
+  <div class="qtitle" data-t="speakTitle"></div>
+  <div class="prompt" id="sPrompt"></div>
+  <button class="mic" id="micBtn" aria-label="microphone">🎤</button>
+  <div class="heard" id="heard"></div>
+  <div class="foot"><button class="btn ghost" id="sSkip" style="width:100%" data-t="skip"></button></div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<style>
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);padding:12px 14px;border-radius:16px;margin-bottom:10px;font-size:16px;flex-wrap:wrap}
+.tog{width:56px;height:32px;border-radius:99px;background:var(--card2);position:relative;flex:none}
+.tog i{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 3px #0003}
+.tog.on{background:var(--ok)}
+.tog.on i{right:28px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--card2);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;min-height:38px}
+.seg button.sel{background:var(--pri);color:#fff}
+.note{font-size:13px;color:var(--muted);margin:-4px 4px 12px}
+</style>
+<section class="screen" id="settings">
+  <div class="top"><button class="x" data-go="home">→</button><div class="brand" data-t="settings"></div></div>
+  <div class="setrow"><span data-t="sLang"></span><div class="seg" id="segLang"></div></div>
+  <div class="setrow"><span data-t="sTheme"></span><div class="seg" id="segTheme"></div></div>
+  <div class="setrow"><span data-t="sRemind"></span><div style="display:flex;gap:10px;align-items:center"><input type="time" class="timein" id="rTime" style="font-size:16px;padding:6px 8px"><div class="tog" id="remTog"><i></i></div></div></div>
+  <div id="icsBox" style="display:none"><p class="note" data-t="icsHelp"></p><button class="btn ghost" id="icsBtn" style="width:100%;margin-bottom:12px" data-t="ics"></button></div>
+  <div class="setrow"><span data-t="sSlow"></span><div class="tog" id="slowTog"><i></i></div></div>
+  <div class="setrow"><span data-t="sSfx"></span><div class="tog" id="sfxTog"><i></i></div></div>
+  <div class="setrow"><span data-t="sGoal"></span><div class="seg" id="segGoal"></div></div>
+  <button class="btn ghost" id="testVoice" style="margin-top:4px" data-t="testVoice"></button>
+  <button class="btn bad" id="resetBtn" style="margin-top:28px" data-t="reset"></button>
+</section>
+
+<div class="fb" id="fb"><h3 id="fbT"></h3><p id="fbP"></p><button class="btn" id="fbBtn" data-t="cont"></button></div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+/* =====================================================================
+   UI TEXT  [Darija, Fusha]
+   ===================================================================== */
+const T={
+ welcome:['مرحبا بيك فـ Yallah English 👋','مرحباً بك في Yallah English 👋'],
+ chooseLang:['بأشمن لغة بغيتي الشرح؟','بأي لغة تريد الشرح؟'],
+ darija:['الدارجة المغربية','الدارجة المغربية'], fusha:['العربية الفصحى','العربية الفصحى'],
+ remindAsk:['إمتى نفكرك كل نهار؟ ⏰','متى نذكّرك كل يوم؟ ⏰'], start:['يالاه نبداو 🚀','لنبدأ 🚀'],
+ goal:['🎯 الهدف ديال اليوم','🎯 هدف اليوم'], videos:['🎬 فيديوهات','🎬 فيديوهات'], review:['🔁 مراجعة','🔁 مراجعة'],
+ wod:['✨ كلمة اليوم','✨ كلمة اليوم'],
+ explain:['الشرح','الشرح'], explainSub:['سمع الشرح وشوف الأمثلة','استمع إلى الشرح وشاهد الأمثلة'],
+ learn:['تعلّم الكلمات','تعلّم الكلمات'], learnSub:['شوف الكلمة، سمعها، وعرف المعنى ديالها','شاهد الكلمة واستمع إليها واعرف معناها'],
+ play:['دخل للتحدي','ابدأ التحدي'], playSub:['10 أسئلة، جمع النقط وربح النجوم','10 أسئلة، اجمع النقاط واربح النجوم'],
+ speak:['هضر بالإنجليزية','تحدّث بالإنجليزية'], speakSub:['قول الكلمات بصوتك والتطبيق كيصحح ليك','انطق الكلمات بصوتك والتطبيق يصححك'],
+ prev:['السابقة','السابق'], next:['التالية','التالي'], toChallenge:['يالاه للتحدي 🎮','إلى التحدي 🎮'],
+ check:['تأكد','تحقّق'], cont:['كمّل','متابعة'], again:['عاود التحدي','أعد التحدي'],
+ qt_meaning:['شنو معنى هاد الكلمة؟','ما معنى هذه الكلمة؟'], qt_english:['كيفاش كتقولها بالإنجليزية؟','كيف تقولها بالإنجليزية؟'],
+ qt_listen:['سمع واختار المعنى الصحيح','استمع واختر المعنى الصحيح'], qt_match:['جمع كل كلمة مع المعنى ديالها','صِل كل كلمة بمعناها'],
+ qt_build:['رتّب الكلمات باش تكوّن الجملة','رتّب الكلمات لتكوين الجملة'],
+ tapAgain:['دوز عليها باش تعاود تسمع','اضغط للاستماع مرة أخرى'],
+ wrongT:['ماشي مشكل، كلنا كنغلطو 😉','لا بأس، كلنا نخطئ 😉'], correctIs:['الجواب الصحيح:','الإجابة الصحيحة:'],
+ matchDone:['جمعتي كلشي فالأخير، مزيان!','أكملت كل الأزواج، أحسنت!'], combo:['سلسلة','سلسلة'],
+ congrats:['مبروك عليك!','مبروك!'], good:['مزيان!','جيد!'], close:['قريب!','اقتربت!'],
+ unlockedNew:['🔓 تحل ليك درس جديد:','🔓 فُتح لك درس جديد:'],
+ need50:['خاصك 50% باش تربح نجمة. عاود جرب، غادي تجيبها!','تحتاج 50% لتربح نجمة. حاول مرة أخرى!'],
+ reviewDone:['مراجعة زوينة! الكلمات بداو كيثبتو 🧠','مراجعة رائعة! الكلمات بدأت تثبت 🧠'],
+ correctP:['صحاح','صحيحة'], bestCombo:['أحسن سلسلة','أفضل سلسلة'],
+ lockedUnit:['🔒 خاصك تربح نجمة فالدرس اللي قبل باش يتحل','🔒 يجب أن تربح نجمة في الدرس السابق لفتحه'],
+ lockedLevel:['🔒 ربح نجمة فكاع دروس A1 باش يتحل A2','🔒 اربح نجمة في جميع دروس A1 لفتح A2'],
+ soon:['⏳ هاد المستوى جاي قريب','⏳ هذا المستوى قادم قريباً'],
+ learnFirst:['📖 تعلّم شي كلمات قبل، من بعد تقدر تراجع','📖 تعلّم بعض الكلمات أولاً ثم راجع'],
+ goalDone:['🎯 كملتي الهدف ديال اليوم! نتا واعر 🔥','🎯 أكملت هدف اليوم! أحسنت 🔥'],
+ hello0:['مرحبا بيك! بدا من "التحيات" — كل يوم 10 دقايق وغادي تشوف الفرق 💪','مرحباً بك! ابدأ من "التحيات" — 10 دقائق يومياً وسترى الفرق 💪'],
+ helloDone:['كملتي الهدف ديال اليوم 🔥 إلا بغيتي زيد شوية، مرحبا!','أكملت هدف اليوم 🔥 وإن أردت المزيد فمرحباً!'],
+ helloAm:['صباح الخير! يالاه نديرو شي درس صغير ☀️','صباح الخير! هيا نأخذ درساً صغيراً ☀️'],
+ helloPm:['يالاه شي 10 دقايق ديال الإنجليزية 💪','هيا، 10 دقائق من الإنجليزية 💪'],
+ words:['كلمات','كلمات'], xpLearn:['+5 XP على التعلم 📖','+5 XP على التعلم 📖'],
+ videosIntro:['قصص قصيرة بالإنجليزية فيها الترجمة. شوف الفيديو، وبعدها دوز الكويز ديالو 🎮','قصص قصيرة بالإنجليزية مع الترجمة. شاهد الفيديو ثم أجب عن أسئلته 🎮'],
+ watched:['✓ شفتيه','✓ شاهدته'], vQuiz:['🎮 كويز على هاد الفيديو','🎮 اختبار على هذا الفيديو'], vAgain:['🔁 عاود الفيديو','🔁 أعد الفيديو'],
+ cc:['ترجمة','ترجمة'], vXp:['🎬 +15 XP على الفيديو','🎬 +15 XP على الفيديو'], lines:['جمل','جمل'],
+ speakTitle:['قول الكلمة بصوتك 🎤','انطق الكلمة بصوتك 🎤'], tapMic:['دوز على الميكرو وقول الكلمة','اضغط على الميكروفون وانطق الكلمة'],
+ listening:['كنسمع ليك... 👂','أستمع إليك... 👂'], heardYou:['سمعتك قلتي:','سمعتك تقول:'],
+ speakOk:['🎉 نطق زوين!','🎉 نطق ممتاز!'], speakNo:['قريب! سمع مزيان وعاود','قريب! استمع جيداً وأعد'], skip:['دوز ⏭','تخطَّ ⏭'],
+ micNo:['🎤 الميكرو ما خدامش هنا. جرب فالتطبيق ولا فـ Chrome / Safari','🎤 الميكروفون لا يعمل هنا. جرّبه في التطبيق أو في Chrome / Safari'],
+ micErr:['ما سمعتكش مزيان، عاود 🙏','لم أسمعك جيداً، أعد المحاولة 🙏'], speakDone:['سالينا! هضرتي مزيان 👏','انتهينا! تحدّثت بشكل رائع 👏'],
+ settings:['الإعدادات','الإعدادات'], sLang:['🗣️ لغة الشرح','🗣️ لغة الشرح'], sTheme:['🎨 الألوان','🎨 المظهر'],
+ themeAuto:['أوتو','تلقائي'], themeLight:['فاتح','فاتح'], themeDark:['غامق','داكن'],
+ sSlow:['🐢 النطق بشوية','🐢 نطق بطيء'], sSfx:['🔊 أصوات اللعبة','🔊 أصوات اللعبة'], sGoal:['🎯 هدف اليوم','🎯 هدف اليوم'],
+ sRemind:['⏰ تذكير يومي','⏰ تذكير يومي'], testVoice:['🔊 جرّب الصوت','🔊 جرّب الصوت'],
+ reset:['🗑️ مسح كلشي والبدا من الصفر','🗑️ حذف كل شيء والبدء من جديد'], resetSure:['⚠️ متأكد؟ دوز مرة أخرى','⚠️ هل أنت متأكد؟ اضغط مرة أخرى'],
+ resetDone:['تمسح كلشي، بداية جديدة 🌱','تم الحذف، بداية جديدة 🌱'], noVoice:['الصوت ما خدامش فهاد الجهاز','الصوت لا يعمل على هذا الجهاز'],
+ ics:['📅 زيد التذكير للكالاندريي','📅 أضف التذكير إلى التقويم'],
+ icsHelp:['فالنسخة ديال المتصفح، التذكير كيتزاد للكالاندريي ديال التيليفون وكيرن كل نهار.','في نسخة المتصفح يُضاف التذكير إلى تقويم الهاتف ويرنّ كل يوم.'],
+ remindOn:['⏰ التذكير تشعل كل نهار مع','⏰ تم تفعيل التذكير يومياً على الساعة'], remindOff:['التذكير تطفا','تم إيقاف التذكير'],
+ remindDenied:['خاصك تسمح بالإشعارات فالإعدادات ديال التيليفون','يجب السماح بالإشعارات من إعدادات الهاتف'],
+ notifTitle:['Yallah English 🔥','Yallah English 🔥'],
+ notifBody:['وقت الإنجليزية! 10 دقايق باش ما تضيعش السلسلة ديالك 💪','حان وقت الإنجليزية! 10 دقائق للحفاظ على سلسلتك 💪'],
+ explainPlay:['▶️ سمع الشرح','▶️ استمع إلى الشرح'], explainStop:['⏸ وقّف','⏸ إيقاف'], examples:['أمثلة','أمثلة'],
+ recorded:['🎙️ صوت مسجل','🎙️ صوت مسجّل'], ttsVoice:['🤖 صوت التيليفون','🤖 صوت الهاتف'],
+ lvA1:['مبتدئ','مبتدئ'], lvA2:['أساسي','أساسي'], lvB1:['متوسط','متوسط'], lvB2:['فوق المتوسط','فوق المتوسط'], lvC1:['متقدم','متقدم'], lvC2:['محترف','متمكّن'],
+ praise:[['واعر! 🔥','مزيان بزاف! 👏','نتا هو هداك! 💪','صحيح! ⭐','برافو! 🎉','زوين! 😎'],['رائع! 🔥','ممتاز! 👏','أحسنت! 💪','صحيح! ⭐','برافو! 🎉','جميل! 😎']]
+};
+
+/* =====================================================================
+   CONTENT
+   item string: English|Darija|Fusha|pronunciation|emoji|color
+   ===================================================================== */
+const RAW_LEVELS=[
+{id:'A1', units:[
+ {id:'greet',ico:'👋',name:['التحيات','التحيات'],sub:['السلام والكلام الأول','التحية والكلمات الأولى'],items:[
+  'Hello|السلام|مرحباً|هالو|👋','Good morning|صباح الخير|صباح الخير|گود مورنينگ|☀️','Good night|تصبح على خير|تصبح على خير|گود نايت|🌙',
+  'Thank you|شكراً|شكراً|تانك يو|🙏','Please|عافاك|من فضلك|بليز|🥺','Yes|إيه|نعم|يس|✅','No|لا|لا|نو|❌','Sorry|سمح ليا|آسف|سوري|😔',
+  'How are you?|كي داير؟|كيف حالك؟|هاو آر يو؟|🙂','I am fine|أنا بخير|أنا بخير|آي آم فاين|👍','Goodbye|بسلامة|مع السلامة|گود باي|🚶','My name is|سميتي|اسمي|ماي نيم إز|🪪'],
+  exp:{da:'فالإنجليزية كاينة كلمة وحدة للسلام كتصلح فأي وقت، وكاينين كلمات خاصة بالصباح والليل. ومنين شي واحد يسولك على الحال، جاوبو بجملة قصيرة وقول ليه شكراً.',
+       fu:'في الإنجليزية توجد كلمة واحدة للتحية تصلح في أي وقت، وكلمات خاصة بالصباح والليل. وعندما يسألك أحد عن حالك، أجبه بجملة قصيرة واشكره.',
+       ex:['Hello!|السلام!|مرحباً!','Good morning!|صباح الخير!|صباح الخير!','How are you?|كي داير؟|كيف حالك؟','I am fine, thank you.|أنا بخير، شكراً.|أنا بخير، شكراً.']}},
+ {id:'num',ico:'🔢',name:['الأرقام','الأرقام'],sub:['من 0 حتى 100','من 0 إلى 100'],items:[
+  'zero|صفر|صفر|زيرو|0️⃣','one|واحد|واحد|وان|1️⃣','two|جوج|اثنان|تو|2️⃣','three|تلاتة|ثلاثة|ثري|3️⃣','four|ربعة|أربعة|فور|4️⃣','five|خمسة|خمسة|فايف|5️⃣',
+  'six|ستة|ستة|سيكس|6️⃣','seven|سبعة|سبعة|سيڤن|7️⃣','eight|تمنية|ثمانية|إيت|8️⃣','nine|تسعود|تسعة|ناين|9️⃣','ten|عشرة|عشرة|تن|🔟','hundred|مية|مئة|هاندرد|💯'],
+  exp:{da:'الأرقام من واحد حتى عشرة هوما الأساس. حفظهم مزيان حيت غادي تحتاجهم فالثمن، فالساعة، وفالعمر. والرقم تمنية كيتنطق بحال الفعل كلا.',
+       fu:'الأرقام من واحد إلى عشرة هي الأساس. احفظها جيداً لأنك ستحتاجها في الأسعار والوقت والعمر. والرقم ثمانية يُنطق مثل الفعل يأكل.',
+       ex:['one, two, three|واحد، جوج، تلاتة|واحد، اثنان، ثلاثة','I have two brothers.|عندي جوج خوت.|لدي أخوان.','It is ten dirhams.|عشرة دراهم.|إنه بعشرة دراهم.']}},
+ {id:'col',ico:'🎨',name:['الألوان','الألوان'],sub:['كل لون وسميتو','كل لون واسمه'],items:[
+  'red|حمر|أحمر|ريد||#c9544a','blue|زرق|أزرق|بلو||#4a7fc1','green|خضر|أخضر|گرين||#5a9a5e','yellow|صفر|أصفر|يلو||#e3c14b','black|كحل|أسود|بلاك||#2b2b2b',
+  'white|بيض|أبيض|وايت||#fafafa','orange|ليموني|برتقالي|أورنج||#e08a3c','pink|وردي|وردي|پينك||#e7a2b8','brown|قهوي|بنّي|براون||#7d5a44','gray|رمادي|رمادي|گراي||#9a9a9a'],
+  exp:{da:'فالإنجليزية اللون كيجي قبل الحاجة، ماشي من بعدها. يعني ما كنقولوش طوموبيل حمرا، كنقولو حمرا طوموبيل.',
+       fu:'في الإنجليزية تأتي الصفة قبل الاسم. فلا نقول سيارة حمراء كما في العربية، بل نقول حمراء سيارة.',
+       ex:['a red car|طوموبيل حمرا|سيارة حمراء','a blue shirt|قميجة زرقا|قميص أزرق','My phone is black.|التيليفون ديالي كحل.|هاتفي أسود.']}},
+ {id:'fam',ico:'👨‍👩‍👧',name:['العائلة والإحساس','العائلة والمشاعر'],sub:['الناس اللي قريبين ليك','المقرّبون منك'],items:[
+  'mother|مّي|أم|ماذر|👩','father|بّا|أب|فاذر|👨','brother|خو|أخ|براذر|👦','sister|خت|أخت|سيستر|👧','family|العائلة|عائلة|فاميلي|🏡','friend|صاحب|صديق|فريند|🤝',
+  'happy|فرحان|سعيد|هابي|😄','sad|حزين|حزين|ساد|😢','tired|عيان|متعب|تايرد|😴','hungry|جيعان|جائع|هانگري|🍽️','angry|معصّب|غاضب|أنگري|😠','bored|مقلّق|ضَجِر|بورد|🥱'],
+  exp:{da:'باش تقول أنا فرحان ولا أنا عيان، كنستعملو أنا كاين ومن بعد الإحساس. وباش تقول خويا ولا مّي، كنزيدو كلمة ديالي قبل الكلمة.',
+       fu:'لنقول أنا سعيد أو أنا متعب نستعمل صيغة أنا أكون ثم الشعور. ولنقول أخي أو أمي نضيف كلمة الملكية قبل الاسم.',
+       ex:['I am happy.|أنا فرحان.|أنا سعيد.','I am tired.|أنا عيان.|أنا متعب.','my brother|خويا|أخي','my mother|مّي|أمي']}},
+ {id:'day',ico:'🏠',name:['الحياة اليومية','الحياة اليومية'],sub:['حوايج كتستعملها كل نهار','أشياء تستعملها كل يوم'],items:[
+  'house|دار|بيت|هاوس|🏠','water|الما|ماء|ووتر|💧','bread|خبز|خبز|بريد|🍞','food|ماكلة|طعام|فود|🍲','phone|تيليفون|هاتف|فون|📱','car|طوموبيل|سيارة|كار|🚗',
+  'money|فلوس|مال|ماني|💵','work|خدمة|عمل|وورك|💼','sleep|نعس|ينام|سليب|🛌','eat|كلا|يأكل|إيت|🍴','drink|شرب|يشرب|درينك|🥤','door|باب|باب|دور|🚪'],
+  exp:{da:'هاد الكلمات كتستعملهم كل نهار. حاول ملي تشوف شي حاجة فالدار تقول السمية ديالها بالإنجليزية فراسك. هادي أحسن طريقة باش يبقاو.',
+       fu:'هذه كلمات تستعملها كل يوم. حاول عندما ترى شيئاً في البيت أن تقول اسمه بالإنجليزية في ذهنك، فهذه أفضل طريقة للحفظ.',
+       ex:['I drink water.|كنشرب الما.|أشرب الماء.','I eat bread.|كناكل الخبز.|آكل الخبز.','Where is my phone?|فين التيليفون ديالي؟|أين هاتفي؟']}},
+ {id:'food',ico:'🍎',name:['الماكلة','الطعام'],sub:['شنو كناكلو وكنشربو','ماذا نأكل ونشرب'],items:[
+  'apple|تفاحة|تفاحة|أپل|🍎','banana|بنانة|موزة|بنانا|🍌','milk|حليب|حليب|ميلك|🥛','tea|أتاي|شاي|تي|🍵','coffee|قهوة|قهوة|كوفي|☕','egg|بيضة|بيضة|إيگ|🥚',
+  'chicken|دجاج|دجاج|تشيكن|🍗','meat|لحم|لحم|ميت|🥩','fish|حوت|سمك|فيش|🐟','rice|روز|أرز|رايس|🍚','sugar|سكر|سكر|شوگر|🍬','salt|ملحة|ملح|سولت|🧂'],
+  exp:{da:'باش تطلب شي ماكلة بأدب، قول بغيت ومن بعد عافاك فالأخر. وباش تقول كنبغي شي ماكلة، استعمل كلمة كنبغي.',
+       fu:'لتطلب طعاماً بأدب قل أريد ثم من فضلك في آخر الجملة. ولتعبّر عن حبك لطعام ما استعمل كلمة أحب.',
+       ex:['I want tea, please.|بغيت أتاي عافاك.|أريد شاياً من فضلك.','I like chicken.|كنبغي الدجاج.|أحب الدجاج.',"I don't like fish.|ما كنبغيش الحوت.|لا أحب السمك."]}},
+ {id:'time',ico:'📅',name:['الأيام والوقت','الأيام والوقت'],sub:['إمتى؟ اليوم ولا غدا','متى؟ اليوم أم غداً'],items:[
+  'Monday|الاثنين|الاثنين|ماندي|1️⃣','Tuesday|الثلاثاء|الثلاثاء|تيوزداي|2️⃣','Wednesday|الاربعاء|الأربعاء|وينزداي|3️⃣','Thursday|الخميس|الخميس|ثيرزداي|4️⃣',
+  'Friday|الجمعة|الجمعة|فرايداي|5️⃣','Saturday|السبت|السبت|ساترداي|6️⃣','Sunday|الحد|الأحد|سانداي|7️⃣','today|اليوم|اليوم|توداي|📍',
+  'tomorrow|غدا|غداً|تومورو|➡️','yesterday|البارح|أمس|يسترداي|⬅️','morning|الصباح|الصباح|مورنينگ|🌅','night|الليل|الليل|نايت|🌃'],
+  exp:{da:'أيام السيمانة ديما كيتكتبو بحرف كبير فالبداية. وقبل النهار كنزيدو كلمة صغيرة معناها نهار، بحال: نهار الجمعة.',
+       fu:'أيام الأسبوع تُكتب دائماً بحرف كبير في بدايتها. ونضع قبل اليوم حرف جر صغيراً بمعنى في، مثل: يوم الجمعة.',
+       ex:['on Friday|نهار الجمعة|يوم الجمعة','See you tomorrow!|نتلاقاو غدا!|أراك غداً!','Today is Monday.|اليوم الاثنين.|اليوم هو الاثنين.']}},
+ {id:'foot',ico:'⚽',name:['الكورة','كرة القدم'],sub:['لغة الماتشات','لغة المباريات'],items:[
+  'ball|كورة|كرة|بول|⚽','goal|گول|هدف|گول|🥅','player|لاعب|لاعب|پلاير|🏃','team|فريق|فريق|تيم|👕','coach|مدرب|مدرّب|كوتش|📋','match|ماتش|مباراة|ماتش|🆚',
+  'win|ربح|يفوز|وين|🏆','lose|خسر|يخسر|لوز|💔','referee|حكم|حَكَم|ريفري|🟨','fans|الجمهور|الجمهور|فانز|📣','penalty|بينالتي|ضربة جزاء|پنالتي|🎯','stadium|ملعب|ملعب|ستاديوم|🏟️'],
+  exp:{da:'الكورة عندها كلمات بزاف كتسمعهم فالتعليق. ملي تتفرج فشي ماتش بالإنجليزية غادي تعرف هاد الكلمات بلا ما تحس.',
+       fu:'لكرة القدم كلمات كثيرة تسمعها في التعليق. عندما تشاهد مباراة بالإنجليزية ستتعرّف على هذه الكلمات بسهولة.',
+       ex:['What a goal!|آش من گول!|يا له من هدف!','The referee says no.|الحكم قال لا.|الحكم يقول لا.','We win!|ربحنا!|فزنا!']}},
+ {id:'game',ico:'🎮',name:['الألعاب','الألعاب'],sub:['كلمات الجيمرز','كلمات اللاعبين'],items:[
+  'game|لعبة|لعبة|گيم|🎮','level|مستوى|مستوى|ليڤل|📶','enemy|عدو|عدو|إنيمي|👾','weapon|سلاح|سلاح|ويپن|🗡️','map|خريطة|خريطة|ماب|🗺️','mission|مهمة|مهمة|ميشن|📜',
+  'score|النقط|النتيجة|سكور|💯','skill|مهارة|مهارة|سكيل|💪','reward|جائزة|جائزة|ريوورد|🎁','character|شخصية|شخصية|كاراكتر|🧙','fight|تضارب|يقاتل|فايت|🥊','try again|عاود جرّب|حاول مرة أخرى|تراي أگين|🔁'],
+  exp:{da:'إلا كتلعب ألعاب الفيديو، بدل اللغة ديال اللعبة للإنجليزية. هاد الكلمات غادي تلقاهم فكل لعبة تقريباً.',
+       fu:'إذا كنت تلعب ألعاب الفيديو، غيّر لغة اللعبة إلى الإنجليزية. ستجد هذه الكلمات في كل لعبة تقريباً.',
+       ex:['Level up!|طلعتي ليفيل!|ارتقيت مستوى!','Mission complete.|المهمة تسالات.|اكتملت المهمة.','Game over. Try again!|سالات اللعبة. عاود جرّب!|انتهت اللعبة. حاول مرة أخرى!']}},
+ {id:'sent',ico:'💬',name:['جمل ساهلة','جمل بسيطة'],sub:['ولّي تهضر بجمل كاملة','تحدّث بجمل كاملة'],items:[
+  'I like football|كنبغي الكورة|أحب كرة القدم|آي لايك فوتبول|⚽','I am hungry|أنا جيعان|أنا جائع|آي آم هانگري|🍽️','Where is the phone?|فين التيليفون؟|أين الهاتف؟|وير إز ذا فون؟|📱',
+  "I don't understand|ما فهمتش|لا أفهم|آي دونت أندرستاند|🤔",'Can you repeat?|تقدر تعاود؟|هل يمكنك أن تعيد؟|كان يو ريپيت؟|🔁','How much is this?|بشحال هادي؟|بكم هذا؟|هاو ماتش إز ذيس؟|💰',
+  'I want water|بغيت الما|أريد ماءً|آي وانت ووتر|💧','See you later|نتلاقاو من بعد|أراك لاحقاً|سي يو ليتر|👋',"Let's play a game|يالاه نلعبو شي لعبة|هيا نلعب لعبة|ليتس پلاي أ گيم|🎮",
+  'My brother is tired|خويا عيان|أخي متعب|ماي براذر إز تايرد|😴','No problem|ماشي مشكل|لا مشكلة|نو پروبلم|👌','What is your name?|شنو سميتك؟|ما اسمك؟|وات إز يور نيم؟|🪪'],
+  exp:{da:'الجملة الإنجليزية ساهلة: شكون، من بعد شنو دار، من بعد الباقي. وفالسؤال كنبداو بكلمة السؤال بحال فين ولا شنو.',
+       fu:'الجملة الإنجليزية بسيطة: الفاعل، ثم الفعل، ثم باقي الجملة. وفي السؤال نبدأ بأداة الاستفهام مثل أين أو ماذا.',
+       ex:['I like football.|كنبغي الكورة.|أحب كرة القدم.','Where is the phone?|فين التيليفون؟|أين الهاتف؟','What is your name?|شنو سميتك؟|ما اسمك؟']}},
+ {id:'anim',ico:'🐾',name:['الحيوانات','الحيوانات'],sub:['من المشّ حتى الفيل','من القطة إلى الفيل'],items:[
+  'cat|مشّ|قطة|كات|🐱','dog|كلب|كلب|دوگ|🐶','horse|عود|حصان|هورس|🐴','cow|بگرة|بقرة|كاو|🐄','sheep|حولي|خروف|شيپ|🐑','bird|طير|طائر|بيرد|🐦',
+  'camel|جمل|جمل|كامل|🐪','lion|سبع|أسد|لايون|🦁','mouse|فار|فأر|ماوس|🐭','rabbit|قنية|أرنب|رابيت|🐰','goat|معزة|ماعز|گوت|🐐','elephant|فيل|فيل|إليفانت|🐘'],
+  exp:{da:'باش تقول عندي شي حيوان، قول عندي ومن بعد سمية الحيوان. وإلا كانو بزاف، كنزيدو حرف السين فالأخر ديال الكلمة: قط واحد، جوج قطط.',
+       fu:'لتقول إن عندك حيواناً قل عندي ثم اسم الحيوان. وإذا كانت أكثر من واحد نضيف حرف السين في آخر الكلمة: قطة واحدة، قطتان.',
+       ex:['I have a cat.|عندي مشّ.|عندي قطة.','two dogs|جوج كلاب|كلبان','The lion is big.|السبع كبير.|الأسد كبير.']}},
+ {id:'home',ico:'🛋️',name:['فالدار','في البيت'],sub:['البيوت والحوايج ديال الدار','الغرف وأثاث البيت'],items:[
+  'kitchen|كوزينة|مطبخ|كيتشن|🍳','bedroom|بيت النعاس|غرفة النوم|بيدروم|🛏️','bathroom|بيت الما|الحمّام|باثروم|🚿','window|شرجم|نافذة|ويندو|🪟',
+  'chair|كرسي|كرسي|تشير|🪑','table|طبلة|طاولة|تيبل|🟫','bed|ناموسية|سرير|بيد|🛌','key|ساروت|مفتاح|كي|🔑','lamp|لامبة|مصباح|لامپ|💡',
+  'TV|تلفازة|تلفاز|تي ڤي|📺','fridge|فريجيدير|ثلاجة|فريدج|🧊','sofa|صالون|أريكة|سوفا|🛋️'],
+  exp:{da:'باش تقول فين كاينة شي حاجة، كنستعملو كلمات صغار معناهم فوق، تحت، ولا فوسط. مثلاً: الساروت فوق الطبلة.',
+       fu:'لنقول أين يوجد شيء نستعمل حروفاً صغيرة بمعنى على، تحت، أو في. مثلاً: المفتاح على الطاولة.',
+       ex:['The key is on the table.|الساروت فوق الطبلة.|المفتاح على الطاولة.','The cat is under the bed.|المشّ تحت الناموسية.|القطة تحت السرير.','I am in the kitchen.|أنا فالكوزينة.|أنا في المطبخ.']}},
+ {id:'adj',ico:'📏',name:['الصفات','الصفات'],sub:['كبير، صغير، زوين...','كبير، صغير، جميل...'],items:[
+  'big|كبير|كبير|بيگ|🏔️','small|صغير|صغير|سمول|🐜','new|جديد|جديد|نيو|✨','old|قديم|قديم|أولد|🏚️','good|مزيان|جيد|گود|👍','bad|خايب|سيئ|باد|👎',
+  'fast|زربان|سريع|فاست|🚀','slow|بالشوية|بطيء|سلو|🐢','beautiful|زوين|جميل|بيوتيفل|🌸','easy|ساهل|سهل|إيزي|🍰','hard|صعيب|صعب|هارد|🧗','expensive|غالي|غالٍ|إكسپنسيڤ|💎'],
+  exp:{da:'الصفة فالإنجليزية ما كتبدلش: كبير وكبيرة وكبار، كلهم نفس الكلمة. وكتجي قبل الحاجة، بحال الألوان.',
+       fu:'الصفة في الإنجليزية لا تتغير مع المذكر والمؤنث والجمع، وتأتي قبل الاسم مثل الألوان.',
+       ex:['a big house|دار كبيرة|بيت كبير','a small car|طوموبيل صغيرة|سيارة صغيرة','English is easy!|الإنجليزية ساهلة!|الإنجليزية سهلة!']}},
+ {id:'school',ico:'🏫',name:['القراية','الدراسة'],sub:['الكلمات ديال القسم','كلمات الفصل الدراسي'],items:[
+  'book|كتاب|كتاب|بوك|📕','pen|ستيلو|قلم|پن|🖊️','class|القسم|الفصل|كلاس|🏫','homework|الواجب|الواجب|هوموورك|📚','exam|امتحان|امتحان|إگزام|📝',
+  'question|سؤال|سؤال|كويستشن|❓','answer|جواب|جواب|آنسر|🗨️','read|قرا|يقرأ|ريد|👓','write|كتب|يكتب|رايت|✍️','learn|تعلّم|يتعلّم|لِرن|🧠',
+  'listen|سمع|يستمع|ليسن|👂','speak|هضر|يتكلّم|سپيك|🗣️'],
+  exp:{da:'فالقسم، الأستاذ كيقول كلمات قصيرة بحال: قرا، كتب، سمع. وإلا ما فهمتيش، ما تحشمش، قول ليه عاود عافاك.',
+       fu:'في الفصل يستعمل المعلم أوامر قصيرة مثل: اقرأ، اكتب، استمع. وإذا لم تفهم فلا تخجل، واطلب منه أن يعيد.',
+       ex:['Open your book.|حل الكتاب ديالك.|افتح كتابك.','Listen and repeat.|سمع وعاود.|استمع وكرّر.','Can I ask a question?|نقدر نسول سؤال؟|هل يمكنني أن أسأل سؤالاً؟']}}
+]},
+{id:'A2', units:[
+ {id:'verbs',ico:'🏃',name:['الأفعال','الأفعال'],sub:['الحركات اللي كتدير','الأفعال اليومية'],items:[
+  'go|مشى|يذهب||🚶','come|جا|يأتي||👋','see|شاف|يرى||👀','want|بغا|يريد||🙋','know|عرف|يعرف||🧠','make|صاوب|يصنع||🛠️',
+  'take|خدا|يأخذ||✋','give|عطا|يعطي||🎁','say|قال|يقول||💬','buy|شرا|يشتري||🛒','open|حل|يفتح||🔓','close|سد|يغلق||🔒'],
+  exp:{da:'الفعل فالإنجليزية ما كيتبدلش بزاف. كيبقى كيف ما هو مع أنا ونتا وحنا. غير مع هو ولا هي كنزيدو حرف السين فالأخر ديالو.',
+       fu:'الفعل في الإنجليزية لا يتغير كثيراً، فيبقى كما هو مع أنا وأنت ونحن. فقط مع هو أو هي نضيف حرف السين في آخره.',
+       ex:['I go to school.|كنمشي للمدرسة.|أذهب إلى المدرسة.','He goes to school.|هو كيمشي للمدرسة.|هو يذهب إلى المدرسة.','She wants water.|هي بغات الما.|هي تريد ماءً.']}},
+ {id:'city',ico:'🏙️',name:['فالمدينة','في المدينة'],sub:['البلايص اللي كتمشي ليهم','الأماكن التي تزورها'],items:[
+  'street|زنقة|شارع||🛣️','school|مدرسة|مدرسة||🏫','hospital|سبيطار|مستشفى||🏥','shop|حانوت|متجر||🏪','market|سوق|سوق||🧺','mosque|جامع|مسجد||🕌',
+  'bank|بنكة|بنك||🏦','station|محطة|محطة||🚉','restaurant|مطعم|مطعم||🍽️','park|جردة|حديقة||🌳','pharmacy|فرمسيان|صيدلية||💊','airport|مطار|مطار||✈️'],
+  exp:{da:'باش تسول على شي بلاصة، بدا بكلمة فين. وباش تقول فين غادي، قول كنمشي ل ومن بعد سمية البلاصة.',
+       fu:'لتسأل عن مكان ابدأ بأداة أين. ولتقول إلى أين تذهب قل أذهب إلى ثم اسم المكان.',
+       ex:['Where is the hospital?|فين كاين السبيطار؟|أين المستشفى؟','I go to the market.|كنمشي للسوق.|أذهب إلى السوق.','The bank is near.|البنكة قريبة.|البنك قريب.']}},
+ {id:'jobs',ico:'👷',name:['الخدمات','المهن'],sub:['آش كيخدمو الناس','ماذا يعمل الناس'],items:[
+  'doctor|طبيب|طبيب||🩺','nurse|فرملي|ممرّض||💉','teacher|أستاذ|معلّم||👨‍🏫','student|طالب|طالب||🎓','driver|شيفور|سائق||🚕','cook|طباخ|طبّاخ||👨‍🍳',
+  'police officer|بوليسي|شرطي||👮','engineer|مهندس|مهندس||📐','farmer|فلاح|فلاح||🌾','seller|بياع|بائع||🏷️','mechanic|ميكانيسيان|ميكانيكي||🔧','programmer|مبرمج|مبرمج||💻'],
+  exp:{da:'قبل الخدمة كنزيدو كلمة صغيرة معناها واحد. وإلا كانت الخدمة كتبدا بصوت بحال الألف، كتزاد للكلمة الصغيرة حرف النون.',
+       fu:'نضع قبل المهنة أداة صغيرة معناها واحد. وإذا بدأت المهنة بصوت حرف علة نضيف إلى الأداة حرف النون.',
+       ex:['I am a nurse.|أنا فرملي.|أنا ممرّض.','She is a teacher.|هي أستاذة.|هي معلّمة.','He is an engineer.|هو مهندس.|هو مهندس.']}},
+ {id:'body',ico:'🩺',name:['الجسم والصحة','الجسم والصحة'],sub:['عند الطبيب','عند الطبيب'],items:[
+  'head|راس|رأس||🧠','hand|يد|يد||✋','eye|عين|عين||👁️','ear|ودن|أذن||👂','mouth|فم|فم||👄','leg|رجل|رِجل||🦵',
+  'back|ضهر|ظهر||🔙','stomach|كرش|بطن||🫃','fever|السخانة|حُمّى||🤒','headache|حريق الراس|صداع||🤕','medicine|دوا|دواء||💊','I am sick|أنا مريض|أنا مريض||🤧'],
+  exp:{da:'باش تقول شي حاجة كتضرك، قول العضو ومن بعد كلمة كيوجعني. هاد الجمل مهمين بزاف عند الطبيب ولا فالسبيطار.',
+       fu:'لتقول إن شيئاً يؤلمك، اذكر العضو ثم كلمة يؤلمني. هذه الجمل مهمة جداً عند الطبيب أو في المستشفى.',
+       ex:['My head hurts.|راسي كيضرني.|رأسي يؤلمني.','I have a fever.|فيا السخانة.|عندي حُمّى.','I need a doctor.|محتاج طبيب.|أحتاج إلى طبيب.']}},
+ {id:'wear',ico:'🌦️',name:['الجو والحوايج','الطقس والملابس'],sub:['آش غادي تلبس اليوم؟','ماذا ستلبس اليوم؟'],items:[
+  'sun|شمس|شمس||☀️','rain|شتا|مطر||🌧️','cold|برد|بارد||🥶','hot|سخون|حار||🥵','wind|ريح|رياح||💨','snow|تلج|ثلج||❄️',
+  'shirt|قميجة|قميص||👕','pants|سروال|سروال||👖','shoes|صباط|حذاء||👟','jacket|جاكيطة|سترة||🧥','hat|طاقية|قبعة||🧢','dress|كسوة|فستان||👗'],
+  exp:{da:'باش تهضر على الجو، كنبداو ديما بنفس البداية اللي معناها هي، بحال: هي سخونة ولا هي باردة. وباش تقول لابس شي حاجة، كنستعملو لابس.',
+       fu:'للحديث عن الطقس نبدأ دائماً بنفس الضمير بمعنى إنه، مثل: إنه حار أو إنه بارد. ولنقول إننا نرتدي شيئاً نستعمل أرتدي.',
+       ex:['It is hot today.|اليوم سخون.|الجو حار اليوم.','It is raining.|الشتا كتصب.|إنها تمطر.','I am wearing a jacket.|لابس جاكيطة.|أرتدي سترة.']}},
+ {id:'past',ico:'⏪',name:['اللي فات','الماضي'],sub:['هضر على البارح','تحدّث عن الأمس'],items:[
+  'I went to school|مشيت للمدرسة|ذهبت إلى المدرسة||🏫','I ate bread|كليت الخبز|أكلت الخبز||🍞','I saw my friend|شفت صاحبي|رأيت صديقي||👀',
+  'We played football|لعبنا الكورة|لعبنا كرة القدم||⚽','She was tired|كانت عيانة|كانت متعبة||😴','I was at home|كنت فالدار|كنت في البيت||🏠',
+  'He bought a phone|شرا تيليفون|اشترى هاتفاً||📱','They won the match|ربحو الماتش|فازوا بالمباراة||🏆','I watched a movie|تفرجت فواحد الفيلم|شاهدت فيلماً||🎬',
+  'Yesterday was cold|البارح كان البرد|كان الجو بارداً أمس||🥶','I did my homework|درت الواجب ديالي|أنجزت واجبي||📚','We had fun|دوزنا وقت زوين|استمتعنا||🎉'],
+  exp:{da:'باش تهضر على اللي فات، كنزيدو جوج حروف فالأخر ديال الفعل. ولكن كاينين أفعال خاصين خاصك تحفظهم، بحال مشى وكلا وشاف.',
+       fu:'للحديث عن الماضي نضيف حرفين في آخر الفعل. لكن هناك أفعالاً شاذة يجب حفظها، مثل ذهب وأكل ورأى.',
+       ex:['play → played|لعب ← لعبت|يلعب ← لعب','go → went|مشى ← مشيت|يذهب ← ذهب','eat → ate|كلا ← كليت|يأكل ← أكل','see → saw|شاف ← شفت|يرى ← رأى']}},
+ {id:'ques',ico:'❓',name:['الأسئلة والهضرة','الأسئلة والحوار'],sub:['سول وجاوب','اسأل وأجب'],items:[
+  'Where do you live?|فين ساكن؟|أين تسكن؟||🏠','How old are you?|شحال فعمرك؟|كم عمرك؟||🎂','What do you do?|آش كتخدم؟|ماذا تعمل؟||💼',
+  'Where are you from?|منين نتا؟|من أين أنت؟||🌍','I am from Morocco|أنا من المغرب|أنا من المغرب||🇲🇦','Do you speak English?|واش كتهضر الإنجليزية؟|هل تتحدث الإنجليزية؟||🗣️',
+  'A little|شوية|قليلاً||🤏','What time is it?|شحال فالساعة؟|كم الساعة؟||⏰','Can you help me?|تقدر تعاوني؟|هل يمكنك مساعدتي؟||🙏',
+  'I need help|محتاج المساعدة|أحتاج إلى مساعدة||🆘','What does this mean?|آش كتعني هادي؟|ماذا يعني هذا؟||🤔','Speak slowly, please|هضر بشوية عافاك|تكلّم ببطء من فضلك||🐢'],
+  exp:{da:'الأسئلة فالإنجليزية كيبداو بكلمات صغار معناهم: شنو، فين، كيفاش، إمتى، شكون. حفظ هاد الكلمات وغادي تقدر تسول على أي حاجة.',
+       fu:'تبدأ الأسئلة في الإنجليزية بأدوات صغيرة معناها: ماذا، أين، كيف، متى، من. احفظها وستستطيع السؤال عن أي شيء.',
+       ex:['What?|شنو؟|ماذا؟','Where?|فين؟|أين؟','How?|كيفاش؟|كيف؟','When?|إمتى؟|متى؟','Who?|شكون؟|من؟']}},
+ {id:'future',ico:'🚀',name:['اللي جاي','المستقبل'],sub:['البلانات ديالك','خططك القادمة'],items:[
+  'I will travel|غادي نسافر|سأسافر||✈️','I want to learn English|بغيت نتعلم الإنجليزية|أريد أن أتعلم الإنجليزية||📚','Tomorrow I will work|غدا غادي نخدم|غداً سأعمل||💼',
+  'We are going to the beach|غادي نمشيو للبحر|سنذهب إلى الشاطئ||🏖️','I am going to call you|غادي نعيط ليك|سأتصل بك||📞','See you next week|نتلاقاو السيمانة الجاية|أراك الأسبوع القادم||📅',
+  'I hope so|إن شاء الله|أتمنى ذلك||🤞','Maybe later|يمكن من بعد|ربما لاحقاً||🤷','I am busy now|أنا مشغول دابا|أنا مشغول الآن||⏳',
+  "Let's meet at five|نتلاقاو مع الخمسة|لنلتقِ في الخامسة||🕔",'I will be there|غادي نكون تما|سأكون هناك||📍','Good luck!|الله يسهل!|بالتوفيق!||🍀'],
+  exp:{da:'باش تهضر على اللي جاي، زيد كلمة صغيرة قبل الفعل معناها غادي. وكاينة طريقة أخرى فيها جوج كلمات وكتعني حتى هي غادي ندير.',
+       fu:'للحديث عن المستقبل أضف كلمة صغيرة قبل الفعل معناها سوف. وهناك طريقة أخرى من كلمتين تعني أيضاً سأقوم بـ.',
+       ex:['I will travel.|غادي نسافر.|سأسافر.','I am going to call you.|غادي نعيط ليك.|سأتصل بك.','We will win!|غادي نربحو!|سنفوز!']}},
+ {id:'shopm',ico:'🛍️',name:['التقدية والفلوس','التسوّق والمال'],sub:['شري وتفاوض على الثمن','اشترِ وفاوض على السعر'],items:[
+  'price|الثمن|السعر||🏷️','cheap|رخيص|رخيص||🪙','discount|التخفيض|تخفيض||🔖','cash|كاش|نقداً||💵','card|كارطة|بطاقة||💳','receipt|البون|إيصال||🧾',
+  'size|القياس|المقاس||📏','Can I try it on?|نقدر نجربها؟|هل يمكنني تجربتها؟||👕',"I'm just looking|غير كنشوف|أتفرّج فقط||👀",
+  'Do you have it in black?|واش عندك بالكحل؟|هل لديك باللون الأسود؟||⚫','It is too expensive|غالية بزاف|إنها غالية جداً||💸','I will take it|غادي نديها|سآخذها||🛒'],
+  exp:{da:'باش تسول على الثمن، قول بشحال هادي. وإلا بغيتي تنقص، سول واش كاين شي تخفيض. وكاينة كلمة قبل الصفة كتعني الحاجة كثر من اللازم، بحال غالية بزاف.',
+       fu:'لتسأل عن السعر قل بكم هذا. وإن أردت تخفيضاً فاسأل إن كان هناك تخفيض. وهناك كلمة قبل الصفة تعني أكثر من اللازم، مثل غالية جداً.',
+       ex:['How much is this jacket?|بشحال هاد الجاكيطة؟|بكم هذه السترة؟','Is there a discount?|واش كاين شي تخفيض؟|هل يوجد تخفيض؟','It is too big.|كبيرة عليا بزاف.|إنها كبيرة جداً.']}},
+ {id:'travel',ico:'🧳',name:['السفر','السفر والمواصلات'],sub:['الطوبيس، التران، والطيارة','الحافلة والقطار والطائرة'],items:[
+  'bus|طوبيس|حافلة||🚌','train|التران|قطار||🚆','taxi|طاكسي|سيارة أجرة||🚕','plane|طيارة|طائرة||🛩️','ticket|بيي|تذكرة||🎫','passport|الباسبور|جواز السفر||🛂',
+  'bag|صاك|حقيبة||🧳','hotel|الأوطيل|فندق||🏨','arrive|وصل|يصل||🛬','leave|خرج|يغادر||🛫','far|بعيد|بعيد||🗺️','near|قريب|قريب||📌'],
+  exp:{da:'باش تقول كيفاش غادي تمشي، كنستعملو كلمة صغيرة معناها ب ولا ف: فالطوبيس، فالتران. وباش تسول على الوقت، كنبداو بإمتى.',
+       fu:'لنقول كيف سنسافر نستعمل حرفاً صغيراً بمعنى بـ: بالحافلة، بالقطار. ولنسأل عن الوقت نبدأ بمتى.',
+       ex:['I go by bus.|كنمشي فالطوبيس.|أذهب بالحافلة.','When does the train leave?|إمتى كيخرج التران؟|متى يغادر القطار؟','One ticket, please.|بيي واحد عافاك.|تذكرة واحدة من فضلك.']}},
+ {id:'tech',ico:'📱',name:['التيليفون والإنترنت','الهاتف والإنترنت'],sub:['ميساجات، ويفي، وفيديو كول','رسائل وواي فاي ومكالمات'],items:[
+  'message|ميساج|رسالة||✉️','call|عيّط|يتصل||☎️','password|كلمة السر|كلمة المرور||🔐','download|تيليشارجي|تحميل||⬇️','battery|البطارية|البطارية||🔋','charger|الشارجور|الشاحن||🔌',
+  'screen|الشاشة|الشاشة||🖥️','online|كونيكطي|متصل||🟢','video call|فيديو كول|مكالمة فيديو||🎥','Send me a photo|صيفط ليا تصويرة|أرسل لي صورة||📷',
+  'My battery is low|البطارية ديالي قربات تسالي|بطاريتي ضعيفة||🪫','What is the Wi-Fi password?|شنو هو الكود ديال الويفي؟|ما كلمة مرور الواي فاي؟||📶'],
+  exp:{da:'بزاف ديال الكلمات ديال التيليفون والإنترنت جاو من الإنجليزية، داكشي علاش غادي تلقاهم ساهلين. والأمر كنقولوه بالفعل بوحدو بلا ما نزيدو والو: صيفط، عيّط.',
+       fu:'كثير من كلمات الهاتف والإنترنت أصلها إنجليزي، لذلك ستجدها سهلة. والأمر في الإنجليزية هو الفعل وحده دون إضافة: أرسل، اتصل.',
+       ex:['Call me later.|عيّط ليا من بعد.|اتصل بي لاحقاً.','Send me a message.|صيفط ليا ميساج.|أرسل لي رسالة.','I am online.|أنا كونيكطي.|أنا متصل.']}},
+ {id:'opin',ico:'💭',name:['الرأي والإحساس','الرأي والمشاعر'],sub:['قول شنو كتفكر','عبّر عن رأيك'],items:[
+  'I think so|كنظن هاكا|أظن ذلك||🤔','I agree|متافق|أوافق||🤝',"I don't agree|ما متافقش|لا أوافق||🙅","I'm not sure|ماشي متأكد|لست متأكداً||🤷",
+  'In my opinion|فرأيي|في رأيي||💭',"That's great!|زوين بزاف!|هذا رائع!||🤩","That's a pity|خسارة|هذا مؤسف||😕","I'm scared|أنا خايف|أنا خائف||😨",
+  "I'm excited|أنا متحمس|أنا متحمس||🎉",'I am proud of you|فخور بيك|أنا فخور بك||🏅','I miss you|توحشتك|اشتقت إليك||💌',"Don't worry|ما تقلقش|لا تقلق||😌"],
+  exp:{da:'باش تعطي رأيك، بدا بكنظن ولا فرأيي. وباش تقول واش متافق ولا لا، استعمل متافق ولا ما متافقش. هاد الجمل كيخليو الهضرة ديالك طبيعية.',
+       fu:'لتعبّر عن رأيك ابدأ بأظن أو في رأيي. ولتقول إنك موافق أو لا، استعمل أوافق أو لا أوافق. هذه العبارات تجعل حديثك طبيعياً.',
+       ex:['I think English is fun.|كنظن الإنجليزية زوينة.|أظن أن الإنجليزية ممتعة.','I agree with you.|متافق معاك.|أوافقك.',"Don't worry, you can do it!|ما تقلقش، تقدر عليها!|لا تقلق، تستطيع فعلها!"]}}
+]},
+{id:'B1',units:[]},{id:'B2',units:[]},{id:'C1',units:[]},{id:'C2',units:[]}
+];
+const split=s=>{const a=s.split('|');return {en:a[0],da:a[1],fu:a[2]||a[1],say:a[3]||'',em:a[4]||'',color:a[5]||null};};
+const LEVELS=RAW_LEVELS.map(L=>({id:L.id,units:L.units.map(u=>{
+  const U=Object.assign({},u,{level:L.id});
+  U.items=u.items.map((s,i)=>Object.assign(split(s),{uid:u.id,key:u.id+':'+i}));
+  U.exp=Object.assign({},u.exp,{ex:u.exp.ex.map(split)});
+  return U;})}));
+const UNITS=LEVELS.flatMap(L=>L.units);
+const ALL=UNITS.flatMap(u=>u.items);
+
+/* ---- videos: [who, English, Darija, Fusha] ---- */
+const VIDEOS=[
+ {id:'v1',lv:'A1',title:['أول لقاء','اللقاء الأول'],sub:['كيفاش تعرّف براسك','كيف تعرّف بنفسك'],bg:'park',cast:['sami','nora'],lines:[
+  ['A','Hello!','السلام!','مرحباً!'],['B','Hi! What is your name?','أهلا! شنو سميتك؟','أهلاً! ما اسمك؟'],['A','My name is Sami. And you?','سميتي سامي. ونتي؟','اسمي سامي. وأنتِ؟'],
+  ['B','I am Nora. Nice to meet you!','أنا نورة. متشرفين!','أنا نورة. تشرّفت بلقائك!'],['A','Nice to meet you too!','حتى أنا متشرف!','وأنا أيضاً تشرّفت!'],['B','How are you?','كي داير؟','كيف حالك؟'],
+  ['A','I am fine, thank you.','أنا بخير، شكراً.','أنا بخير، شكراً.'],['B','Goodbye, Sami!','بسلامة، سامي!','مع السلامة يا سامي!'],['A','See you later!','نتلاقاو من بعد!','أراكِ لاحقاً!']]},
+ {id:'v2',lv:'A1',title:['فالحانوت','في المتجر'],sub:['شري وسول على الثمن','اشترِ واسأل عن السعر'],bg:'shop',cast:['sami','hamid'],lines:[
+  ['A','Hello! I want water, please.','السلام! بغيت الما عافاك.','مرحباً! أريد ماءً من فضلك.'],['B','Here you are.','ها هو.','تفضّل.'],['A','How much is this?','بشحال هادي؟','بكم هذا؟'],
+  ['B','Five dirhams.','خمسة دراهم.','خمسة دراهم.'],['A','Here. Thank you!','هاك. شكراً!','تفضّل. شكراً!'],['B','You are welcome. Goodbye!','مرحبا. بسلامة!','عفواً. مع السلامة!']]},
+ {id:'v3',lv:'A1',title:['الماتش','المباراة'],sub:['هضرة الكورة فالملعب','حديث الكرة في الملعب'],bg:'stadium',cast:['sami','nora'],lines:[
+  ['A','Do you like football?','واش كتبغي الكورة؟','هل تحبين كرة القدم؟'],['B','Yes! I love football.','إيه! كنموت على الكورة.','نعم! أحب كرة القدم كثيراً.'],
+  ['A','What is your team?','شنو هو الفريق ديالك؟','ما هو فريقك؟'],['B','Morocco, of course!','المغرب، طبعاً!','المغرب طبعاً!'],
+  ['A','Look! The match is starting.','شوفي! الماتش بدا.','انظري! المباراة بدأت.'],['B','Goal! Goal!','گول! گول!','هدف! هدف!'],['A','We win! We are the best!','ربحنا! حنا هوما الأحسن!','فزنا! نحن الأفضل!']]},
+ {id:'v4',lv:'A1',title:['الجيمينگ','وقت اللعب'],sub:['جوج صحاب كيلعبو','صديقان يلعبان'],bg:'room',cast:['sami','nora'],lines:[
+  ["A","Let's play a game!",'يالاه نلعبو شي لعبة!','هيا نلعب لعبة!'],['B','OK! Which game?','واخا! أشمن لعبة؟','حسناً! أي لعبة؟'],['A','A football game.','لعبة ديال الكورة.','لعبة كرة قدم.'],
+  ['B','I am the best player!','أنا أحسن لاعبة!','أنا أفضل لاعبة!'],['A','Ha ha, we will see.','هههه، غادي نشوفو.','هههه، سنرى.'],['B','Oh no! I lose.','لا لا! خسرت.','يا للأسف! خسرت.'],['A','Try again!','عاودي جرّبي!','حاولي مرة أخرى!']]},
+ {id:'v5',lv:'A1',title:['فالدار','في البيت'],sub:['الماكلة والنعاس','الطعام والنوم'],bg:'home',cast:['sami','nora'],lines:[
+  ['A','I am hungry.','أنا جيعان.','أنا جائع.'],['B','Do you want bread and tea?','بغيتي خبز وأتاي؟','هل تريد خبزاً وشاياً؟'],['A','Yes, please!','إيه، عافاك!','نعم، من فضلك!'],
+  ['B','Here you are.','ها هو.','تفضّل.'],['A','Thank you, sister.','شكراً، ختي.','شكراً يا أختي.'],['B','Now I am tired.','دابا أنا عيانة.','الآن أنا متعبة.'],['A','Good night!','تصبحي على خير!','تصبحين على خير!']]},
+ {id:'v6',lv:'A1',title:['فالزنقة','في الشارع'],sub:['سول على الطريق','اسأل عن الطريق'],bg:'street',cast:['sami','hamid'],lines:[
+  ['A','Excuse me, where is the station?','سمح ليا، فين كاينة المحطة؟','عفواً، أين المحطة؟'],['B','Go straight.','سير نيشان.','امشِ مباشرة.'],['B','Then turn left.','من بعد دور على اليسار.','ثم انعطف يساراً.'],
+  ['A','Is it far?','واش بعيدة؟','هل هي بعيدة؟'],['B','No, five minutes.','لا، خمس دقايق.','لا، خمس دقائق.'],['A','Thank you very much!','شكراً بزاف!','شكراً جزيلاً!'],['B','No problem.','ماشي مشكل.','لا مشكلة.']]},
+ {id:'v7',lv:'A2',title:['عند الطبيب','عند الطبيب'],sub:['قول آش كيضرك','قل ما الذي يؤلمك'],bg:'clinic',cast:['sami','hamid'],lines:[
+  ['B','Hello. What is the problem?','السلام. آش عندك؟','مرحباً. ما المشكلة؟'],['A','I am sick. My head hurts.','أنا مريض. راسي كيضرني.','أنا مريض. رأسي يؤلمني.'],
+  ['B','Do you have a fever?','واش فيك السخانة؟','هل عندك حُمّى؟'],['A','Yes, since yesterday.','إيه، من البارح.','نعم، منذ أمس.'],
+  ['B','Take this medicine three times a day.','خود هاد الدوا تلت مرات فالنهار.','خذ هذا الدواء ثلاث مرات في اليوم.'],['A','Thank you, doctor.','شكراً، الطبيب.','شكراً يا دكتور.'],
+  ['B','Drink water and sleep well.','شرب الما ونعس مزيان.','اشرب الماء ونَم جيداً.']]},
+ {id:'v8',lv:'A2',title:['آش درتي البارح؟','ماذا فعلت أمس؟'],sub:['هضرة على اللي فات','حديث عن الماضي'],bg:'park',cast:['sami','nora'],lines:[
+  ['B','What did you do yesterday?','آش درتي البارح؟','ماذا فعلت أمس؟'],['A','I played football with my friends.','لعبت الكورة مع صحابي.','لعبت كرة القدم مع أصدقائي.'],
+  ['B','Did you win?','واش ربحتو؟','هل فزتم؟'],['A','Yes! I scored two goals.','إيه! مركيت جوج گوال.','نعم! سجّلت هدفين.'],
+  ['B','Wow! I watched a movie at home.','واو! أنا تفرجت ففيلم فالدار.','رائع! أنا شاهدت فيلماً في البيت.'],['A','Was it good?','واش كان زوين؟','هل كان جيداً؟'],
+  ['B','Yes, it was very funny.','إيه، كان كيضحك بزاف.','نعم، كان مضحكاً جداً.']]},
+ {id:'v9',lv:'A1',title:['فالقسم','في الفصل'],sub:['الأستاذ والتلميذ','المعلم والتلميذ'],bg:'school',cast:['sami','hamid'],lines:[
+  ['B','Good morning, class!','صباح الخير، القسم!','صباح الخير يا تلاميذ!'],['A','Good morning, teacher!','صباح الخير، أستاذ!','صباح الخير يا أستاذ!'],
+  ['B','Open your book, please.','حل الكتاب ديالك عافاك.','افتح كتابك من فضلك.'],["A","Sorry, I don't understand.",'سمح ليا، ما فهمتش.','آسف، لا أفهم.'],
+  ['B','Open your book. Page ten.','حل الكتاب. الصفحة عشرة.','افتح كتابك. الصفحة العاشرة.'],['A','Ah, OK! Thank you.','آه، واخا! شكراً.','آه، حسناً! شكراً.'],
+  ['B','Very good! Now read.','مزيان بزاف! دابا قرا.','جيد جداً! الآن اقرأ.']]},
+ {id:'v10',lv:'A1',title:['الحيوانات','الحيوانات'],sub:['واش عندك شي حيوان؟','هل عندك حيوان أليف؟'],bg:'park',cast:['sami','nora'],lines:[
+  ['B','Look! A cat!','شوف! مشّ!','انظر! قطة!'],['A','It is small and white.','صغير وبيض.','إنها صغيرة وبيضاء.'],['B','Do you have a pet?','واش عندك شي حيوان فالدار؟','هل عندك حيوان أليف؟'],
+  ['A','Yes, I have a dog.','إيه، عندي كلب.','نعم، عندي كلب.'],['B','What is his name?','شنو سميتو؟','ما اسمه؟'],
+  ['A','His name is Max. He is big and fast!','سميتو ماكس. كبير وزربان!','اسمه ماكس. إنه كبير وسريع!'],['B','I love dogs!','كنموت على الكلاب!','أحب الكلاب!']]},
+ {id:'v11',lv:'A1',title:['فين التيليفون؟','أين الهاتف؟'],sub:['قلّب فالدار','ابحث في البيت'],bg:'home',cast:['sami','nora'],lines:[
+  ['A','Where is my phone?','فين التيليفون ديالي؟','أين هاتفي؟'],['B','Is it in the kitchen?','واش فالكوزينة؟','هل هو في المطبخ؟'],['A','No, it is not there.','لا، ماشي تما.','لا، ليس هناك.'],
+  ['B','Look on the sofa.','شوف فوق الصالون.','انظر على الأريكة.'],['A','Yes! It is here. Thank you!','إيه! ها هو هنا. شكراً!','نعم! إنه هنا. شكراً!'],
+  ['B','And where is my key?','وفين الساروت ديالي؟','وأين مفتاحي؟'],['A','Ha ha, under the table!','هههه، تحت الطبلة!','هههه، تحت الطاولة!']]},
+ {id:'v12',lv:'A2',title:['فالمطار','في المطار'],sub:['الباسبور والصاك','جواز السفر والحقيبة'],bg:'airport',cast:['nora','hamid'],lines:[
+  ['B','Good morning. Your passport, please.','صباح الخير. الباسبور ديالك عافاك.','صباح الخير. جواز سفرك من فضلك.'],['A','Here you are.','ها هو.','تفضّل.'],
+  ['B','Where are you going?','فين غادية؟','إلى أين أنتِ ذاهبة؟'],['A','I am going to London.','غادية للندن.','أنا ذاهبة إلى لندن.'],
+  ['B','How many bags do you have?','شحال من صاك عندك؟','كم حقيبة لديك؟'],['A','Just one bag.','غير صاك واحد.','حقيبة واحدة فقط.'],
+  ['B','Your gate is number five. Have a nice trip!','الباب ديالك نمرة خمسة. الطريق السالمة!','بوابتك رقم خمسة. رحلة سعيدة!']]},
+ {id:'v13',lv:'A2',title:['حانوت الحوايج','متجر الملابس'],sub:['تفاوض على الثمن','فاوض على السعر'],bg:'shop',cast:['nora','hamid'],lines:[
+  ['B','Hello! Can I help you?','السلام! نقدر نعاونك؟','مرحباً! هل يمكنني مساعدتك؟'],["A","I'm just looking, thanks.",'غير كنشوف، شكراً.','أتفرّج فقط، شكراً.'],
+  ['A','How much is this jacket?','بشحال هاد الجاكيطة؟','بكم هذه السترة؟'],['B','It is three hundred dirhams.','تلت مية درهم.','ثلاثمئة درهم.'],
+  ['A','It is too expensive! Is there a discount?','غالية بزاف! واش كاين شي تخفيض؟','إنها غالية جداً! هل يوجد تخفيض؟'],
+  ['B','OK, two hundred and fifty.','واخا، ميتين وخمسين.','حسناً، مئتان وخمسون.'],['A','Great! I will take it.','زوين! غادي نديها.','رائع! سآخذها.']]},
+ {id:'v14',lv:'A2',title:['الويفي','الواي فاي'],sub:['البطارية والفيديو كول','البطارية ومكالمة الفيديو'],bg:'room',cast:['sami','nora'],lines:[
+  ['A','My battery is low!','البطارية ديالي قربات تسالي!','بطاريتي ضعيفة!'],['B','Here is my charger.','ها الشارجور ديالي.','هذا شاحني.'],
+  ['A','Thanks! What is the Wi-Fi password?','شكراً! شنو هو الكود ديال الويفي؟','شكراً! ما كلمة مرور الواي فاي؟'],
+  ['B','It is on the paper, near the TV.','مكتوب فالورقة، حدا التلفازة.','إنها على الورقة، قرب التلفاز.'],
+  ["A","I'm online now. Let's call mom.",'دابا كونيكطي. يالاه نعيطو لماما.','أنا متصل الآن. هيا نتصل بأمي.'],['B','Good idea! I miss her.','فكرة زوينة! توحشتها.','فكرة جيدة! اشتقت إليها.']]}
+];
+const CAST={
+  sami:{skin:'#d9a57b',hair:'#2a2622',shirt:'#4f86b8',pitch:0.95},
+  nora:{skin:'#eabf9a',hair:'#6b4429',shirt:'#c77a95',pitch:1.3,long:true},
+  hamid:{skin:'#c08a60',hair:'#9a9690',shirt:'#5d9471',pitch:0.75,stache:true}
+};
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const DEF={onboarded:false,lang:'da',theme:'auto',xp:0,stars:{},streak:0,lastDay:'',todayXp:0,today:'',goal:40,slow:false,sfx:true,
+  seen:{},weak:{},watched:{},cc:true,remind:true,remindTime:'20:00',level:'A1'};
+let S=load();
+function load(){try{const r=localStorage.getItem('eq_state');if(r)return Object.assign({},DEF,JSON.parse(r));}catch(e){}return Object.assign({},DEF);}
+function save(){try{localStorage.setItem('eq_state',JSON.stringify(S));}catch(e){}}
+const t=k=>{const v=T[k];return v?(S.lang==='fu'?v[1]:v[0]):k;};
+const N=o=>o?(S.lang==='fu'?o[1]:o[0]):'';           // name pair
+const M=it=>S.lang==='fu'?it.fu:it.da;                 // meaning
+const dayStr=d=>{d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+function rollDay(){
+  const td=dayStr(); if(S.today!==td){S.today=td;S.todayXp=0;}
+  const y=new Date();y.setDate(y.getDate()-1);
+  if(S.lastDay&&S.lastDay!==td&&S.lastDay!==dayStr(y))S.streak=0;
+  save();
+}
+function addXp(n){
+  rollDay(); const before=S.todayXp; S.xp+=n; S.todayXp+=n;
+  if(S.lastDay!==S.today){S.streak+=1;S.lastDay=S.today;}
+  if(before<S.goal&&S.todayXp>=S.goal)setTimeout(()=>{toast(t('goalDone'));confetti();sfx('win');},600);
+  save();
+}
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let curScreen='home';
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$(id).scrollTop=0;curScreen=id;}
+function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2800);}
+function visual(it,size){
+  if(it.color)return `<div class="swatch" style="background:${it.color};${size?`width:${size}px;height:${size}px`:''}"></div>`;
+  return `<div class="em">${it.em}</div>`;
+}
+function applyLang(){
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t);});
+}
+function applyTheme(){
+  let th=S.theme;
+  if(th==='auto')th=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  document.documentElement.dataset.theme=th;
+  const m=document.querySelector('meta[name=theme-color]'); if(m)m.content=th==='dark'?'#1e2227':'#f5f1e8';
+}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')applyTheme();});}catch(e){}
+
+/* =====================================================================
+   NATIVE BRIDGE (Capacitor on iOS/Android) with web fallbacks
+   ===================================================================== */
+const CAP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const PL=CAP?(window.Capacitor.Plugins||{}):{};
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices();}catch(e){}}
+try{if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}}catch(e){}
+const canSpeak=()=>!!PL.TextToSpeech||('speechSynthesis' in window);
+function speakMs(txt){return Math.max(1400,600+txt.split(/\s+/).length*(S.slow?600:420));}
+let speakTok=0;
+/* speak(text,{lang,pitch,rate}) -> Promise that resolves when speech ends */
+function speak(txt,o){
+  o=o||{}; const lang=o.lang||'en-US'; const isEn=lang.startsWith('en');
+  const rate=o.rate||(isEn?(S.slow?0.65:0.9):0.95); const pitch=o.pitch||1; const tok=++speakTok;
+  return new Promise(res=>{
+    let done=false; const fin=()=>{if(!done){done=true;res(tok===speakTok);}};
+    const guard=setTimeout(fin,speakMs(txt)+(isEn?2500:8000));
+    try{
+      if(PL.TextToSpeech){
+        PL.TextToSpeech.stop().catch(()=>{}).finally(()=>{
+          PL.TextToSpeech.speak({text:txt,lang,rate,pitch,volume:1,category:'playback'}).then(()=>{clearTimeout(guard);fin();}).catch(()=>{});
+        });
+        return;
+      }
+      if('speechSynthesis' in window){
+        speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance(txt); u.lang=lang; u.rate=rate; u.pitch=pitch;
+        const pref=lang.slice(0,2);
+        const v=voices.find(x=>x.lang.replace('_','-')===lang)||voices.find(x=>x.lang.toLowerCase().startsWith(pref));
+        if(v)u.voice=v;
+        u.onend=()=>{clearTimeout(guard);setTimeout(fin,150);};
+        speechSynthesis.speak(u); return;
+      }
+    }catch(e){}
+    clearTimeout(guard); setTimeout(fin,speakMs(txt));
+  });
+}
+function stopSpeak(){speakTok++;try{if(PL.TextToSpeech)PL.TextToSpeech.stop().catch(()=>{});else if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}}
+
+/* speech recognition */
+const WebSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canListen=()=>!!PL.SpeechRecognition||!!WebSR;
+async function listenOnce(onStart){
+  if(PL.SpeechRecognition){
+    const SR=PL.SpeechRecognition;
+    try{const a=await SR.available();if(a&&a.available===false)throw 'na';}catch(e){throw 'na';}
+    try{const p=await (SR.requestPermissions?SR.requestPermissions():SR.requestPermission());
+      if(p&&p.speechRecognition&&p.speechRecognition!=='granted')throw 'denied';}catch(e){if(e==='denied')throw e;}
+    onStart&&onStart();
+    const r=await SR.start({language:'en-US',maxResults:5,partialResults:false,popup:false,prompt:'Say it'});
+    return (r&&r.matches)||[];
+  }
+  if(WebSR){
+    return new Promise((resolve,reject)=>{
+      try{
+        const r=new WebSR(); r.lang='en-US'; r.maxAlternatives=5; r.interimResults=false; let got=false;
+        r.onstart=()=>onStart&&onStart();
+        r.onresult=e=>{got=true;const res=e.results[0];const arr=[];for(let i=0;i<res.length;i++)arr.push(res[i].transcript);resolve(arr);};
+        r.onerror=e=>{got=true;reject(e.error||'err');};
+        r.onend=()=>{if(!got)reject('nomatch');};
+        r.start();
+      }catch(e){reject('na');}
+    });
+  }
+  throw 'na';
+}
+
+/* sfx (soft) */
+let AC=null;
+function tone(f,d,type,when,vol){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain(),tm=AC.currentTime+(when||0);
+    o.type=type||'sine';o.frequency.setValueAtTime(f,tm);g.gain.setValueAtTime(vol||0.1,tm);g.gain.exponentialRampToValueAtTime(0.001,tm+d);
+    o.connect(g);g.connect(AC.destination);o.start(tm);o.stop(tm+d);}catch(e){}
+}
+function sfx(k){
+  if(!S.sfx)return;
+  if(k==='ok'){tone(660,.12,'sine');tone(880,.18,'sine',.1);}
+  else if(k==='bad')tone(240,.22,'triangle',0,.07);
+  else if(k==='tap')tone(520,.04,'sine',0,.04);
+  else if(k==='win')[523,659,784,1047].forEach((f,i)=>tone(f,.22,'sine',i*.12));
+}
+function confetti(){
+  const cs=['#c9962c','#2f8f83','#4c9a6a','#c9655b','#6d8fc7'];
+  for(let i=0;i<50;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800);}
+}
+
+/* =====================================================================
+   DAILY REMINDER
+   ===================================================================== */
+async function scheduleReminder(silent){
+  const [h,m]=(S.remindTime||'20:00').split(':').map(Number);
+  if(PL.LocalNotifications){
+    const LN=PL.LocalNotifications;
+    try{
+      await LN.cancel({notifications:[{id:1001}]}).catch(()=>{});
+      if(!S.remind){if(!silent)toast(t('remindOff'));return;}
+      let p=await LN.checkPermissions(); if(p.display!=='granted')p=await LN.requestPermissions();
+      if(p.display!=='granted'){toast(t('remindDenied'));S.remind=false;save();drawSettings();return;}
+      await LN.schedule({notifications:[{id:1001,title:t('notifTitle'),body:t('notifBody'),schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]});
+      if(!silent)toast(t('remindOn')+' '+S.remindTime);
+    }catch(e){}
+  } else if(!silent){
+    toast(S.remind?(t('remindOn')+' '+S.remindTime):t('remindOff'));
+  }
+}
+function downloadIcs(){
+  const [h,m]=(S.remindTime||'20:00').split(':');const d=new Date();
+  const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//EnglishQuest//EN','BEGIN:VEVENT','UID:eq-daily-'+ds+'@englishquest',
+    'DTSTAMP:'+ds+'T000000Z','DTSTART:'+ds+'T'+h+m+'00','DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:Yallah English 🔥',
+    'DESCRIPTION:'+t('notifBody'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Yallah English','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='yallah-english-reminder.ics';
+    document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500);}catch(e){}
+}
+
+/* =====================================================================
+   WELCOME
+   ===================================================================== */
+$('welcome').addEventListener('click',e=>{
+  const b=e.target.closest('[data-lang]');if(!b)return;
+  S.lang=b.dataset.lang;save();sfx('tap');
+  document.querySelectorAll('.lang').forEach(x=>x.classList.toggle('sel',x===b));applyLang();
+});
+$('wStart').onclick=()=>{
+  S.onboarded=true;S.remindTime=$('wTime').value||'20:00';S.remind=true;save();
+  scheduleReminder(true);renderHome();show('home');sfx('win');
+};
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+const levelOf=id=>LEVELS.find(L=>L.id===id);
+function levelUnlocked(id){
+  if(id==='A1')return true;
+  const idx=LEVELS.findIndex(L=>L.id===id),prev=LEVELS[idx-1];
+  if(!levelOf(id).units.length)return false;
+  return prev.units.length>0&&prev.units.every(u=>(S.stars[u.id]||0)>=1);
+}
+function unitUnlocked(u){
+  const L=levelOf(u.level);if(!levelUnlocked(L.id))return false;
+  const i=L.units.indexOf(u);return i===0||(S.stars[L.units[i-1].id]||0)>=1;
+}
+function renderHome(){
+  rollDay();applyLang();
+  $('xp').textContent=S.xp;$('streak').textContent=S.streak;
+  $('goalTxt').textContent=Math.min(S.todayXp,S.goal)+'/'+S.goal;
+  $('goalBar').style.width=Math.min(100,S.todayXp/S.goal*100)+'%';
+  const h=new Date().getHours();
+  $('hello').textContent=S.xp===0?t('hello0'):(S.todayXp>=S.goal?t('helloDone'):(h<12?t('helloAm'):t('helloPm')));
+  // word of the day
+  const d=new Date(),seed=d.getFullYear()*372+d.getMonth()*31+d.getDate();
+  const wpool=UNITS.filter(u=>unitUnlocked(u)||u.level==='A1').flatMap(u=>u.items).filter(it=>!it.color&&!it.en.includes(' '));
+  const w=wpool[seed%wpool.length];
+  $('wod').innerHTML=`<div class="em">${w.em}</div><div class="t"><small>${t('wod')}</small><div class="w en">${esc(w.en)}</div><div class="d">${esc(M(w))}${w.say?' · 🗣️ '+esc(w.say):''}</div></div>${canSpeak()?'<button class="spk" id="wodSpk" aria-label="listen">🔊</button>':''}`;
+  if($('wodSpk'))$('wodSpk').onclick=()=>speak(w.en);
+  // levels
+  $('levels').innerHTML=LEVELS.map(L=>{
+    const open=levelUnlocked(L.id),soon=!L.units.length;
+    return `<button class="lv ${S.level===L.id?'sel':''} ${open?'':'lvlock'}" data-lv="${L.id}"><b class="en">${L.id}</b><small>${soon?'⏳':(open?'':'🔒 ')}${t('lv'+L.id)}</small></button>`;
+  }).join('');
+  // units of selected level
+  const L=levelOf(S.level)||LEVELS[0];let firstOpen=null;
+  $('units').innerHTML=L.units.map(u=>{
+    const st=S.stars[u.id]||0,open=unitUnlocked(u);
+    if(open&&st===0&&!firstOpen)firstOpen=u.id;
+    return `<button class="unit ${open?'':'locked'} ${firstOpen===u.id?'next':''}" data-u="${u.id}">${open?'':'<span class="lock">🔒</span>'}
+      <div class="ico">${u.ico}</div><div class="nm">${esc(N(u.name))}</div><div class="sub">${esc(N(u.sub))}</div>
+      <div class="stars">${'⭐'.repeat(st)}${'<span style="opacity:.25">⭐</span>'.repeat(3-st)}</div></button>`;
+  }).join('');
+}
+$('levels').addEventListener('click',e=>{
+  const b=e.target.closest('[data-lv]');if(!b)return;const id=b.dataset.lv;
+  if(!levelOf(id).units.length){toast(t('soon'));sfx('bad');return;}
+  S.level=id;save();sfx('tap');renderHome();
+  if(!levelUnlocked(id))toast(t('lockedLevel'));
+});
+$('units').addEventListener('click',e=>{
+  const b=e.target.closest('.unit');if(!b)return;const u=UNITS.find(x=>x.id===b.dataset.u);
+  if(!unitUnlocked(u)){sfx('bad');toast(levelUnlocked(u.level)?t('lockedUnit'):t('lockedLevel'));return;}
+  sfx('tap');openUnit(u);
+});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{sfx('tap');stopSpeak();stopExplainAudio();
+  if(b.dataset.go==='home')renderHome(); if(b.dataset.go==='unit')openUnit(curU); show(b.dataset.go);}));
+
+/* =====================================================================
+   UNIT MENU
+   ===================================================================== */
+let curU=UNITS[0];
+function openUnit(u){
+  curU=u;$('uIco').textContent=u.ico;$('uName').textContent=N(u.name);
+  $('uSub').textContent=u.items.length+' '+t('words')+' · '+N(u.sub);$('uLevel').textContent=u.level;show('unit');
+}
+$('explainBtn').onclick=()=>{sfx('tap');openExplain(curU);};
+$('learnBtn').onclick=()=>{sfx('tap');startLearn();};
+$('playBtn').onclick=()=>{sfx('tap');startLesson(curU.items,curU.id);};
+$('speakBtn').onclick=()=>{sfx('tap');startSpeak(curU.items);};
+
+/* =====================================================================
+   EXPLANATION (recorded voice if present, else phone TTS in Arabic)
+   ===================================================================== */
+let expAudio=null,expPlaying=false;
+function stopExplainAudio(){expPlaying=false;try{if(expAudio){expAudio.pause();expAudio=null;}}catch(e){}stopSpeak();$('ePlay')&&($('ePlay').textContent=t('explainPlay'));}
+function openExplain(u){
+  $('eTitle').textContent=u.ico+' '+N(u.name);
+  $('eText').textContent=u.exp[S.lang];
+  $('ePlay').textContent=t('explainPlay');$('eSrc').textContent='';
+  $('eList').innerHTML=u.exp.ex.map((x,i)=>`<div class="exrow"><div class="tt"><div class="e en">${esc(x.en)}</div><div class="d">${esc(M(x))}</div></div>${canSpeak()?`<button class="spk" data-ex="${i}" aria-label="listen">🔊</button>`:''}</div>`).join('');
+  $('eList').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;stopExplainAudio();speak(u.exp.ex[+b.dataset.ex].en.replace('→',', '));};
+  show('explain');
+}
+$('ePlay').onclick=()=>{
+  if(expPlaying){stopExplainAudio();return;}
+  expPlaying=true;$('ePlay').textContent=t('explainStop');
+  const u=curU,src='audio/'+u.id+'_'+S.lang+'.mp3';
+  const fallback=()=>{if(!expPlaying)return;$('eSrc').textContent=t('ttsVoice');
+    speak(u.exp[S.lang],{lang:S.lang==='da'?'ar-MA':'ar-SA',rate:0.95}).then(()=>{if(expPlaying)stopExplainAudio();});};
+  try{
+    expAudio=new Audio(src);
+    expAudio.onerror=()=>{expAudio=null;fallback();};
+    expAudio.onended=()=>stopExplainAudio();
+    const p=expAudio.play();
+    if(p&&p.then)p.then(()=>{$('eSrc').textContent=t('recorded');}).catch(()=>{if(expAudio){expAudio=null;fallback();}});
+  }catch(e){fallback();}
+};
+
+/* =====================================================================
+   LEARN
+   ===================================================================== */
+let li=0;
+function startLearn(){li=0;drawLearn();show('learn');}
+function drawLearn(){
+  const its=curU.items,it=its[li];S.seen[it.key]=1;save();
+  $('lCount').textContent=(li+1)+' / '+its.length;$('lBar').style.width=((li+1)/its.length*100)+'%';
+  const c=$('lCard');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+  c.innerHTML=`${visual(it,110)}<div class="w en">${esc(it.en)}</div>${it.say?`<div class="say">🗣️ ${esc(it.say)}</div>`:''}
+    ${canSpeak()?'<div><button class="spk" id="lSpk" aria-label="listen">🔊</button></div>':''}<div class="da">${esc(M(it))}</div>`;
+  if($('lSpk'))$('lSpk').onclick=()=>speak(it.en);
+  speak(it.en);$('lPrev').disabled=li===0;
+  $('lNext').textContent=li===its.length-1?t('toChallenge'):t('next');
+}
+$('lPrev').onclick=()=>{if(li>0){li--;sfx('tap');drawLearn();}};
+$('lNext').onclick=()=>{const its=curU.items;
+  if(li<its.length-1){li++;sfx('tap');drawLearn();}else{addXp(5);toast(t('xpLearn'));startLesson(its,curU.id);}};
+
+/* =====================================================================
+   LESSON ENGINE
+   ===================================================================== */
+let L=null,locked=false;
+function makeQuestions(pool){
+  const qs=[],longs=pool.filter(p=>p.en.split(' ').length>=3),order=shuffle(pool);let k=0;
+  for(let i=0;i<10;i++){
+    let ty;
+    if(i===4||i===8)ty='match';
+    else if(longs.length&&i%3===1)ty='build';
+    else ty=['meaning','english','listen'][i%3];
+    if(ty==='listen'&&!canSpeak())ty='meaning';
+    if(ty==='match'){qs.push({t:ty,items:pick(pool,4)});continue;}
+    if(ty==='build'){qs.push({t:ty,it:longs[(k++)%longs.length]});continue;}
+    qs.push({t:ty,it:order[(k++)%order.length]});
+  }
+  return qs;
+}
+function startLesson(pool,uid,label){
+  L={pool,uid,qs:makeQuestions(pool),i:0,right:0,total:0,combo:0,best:0,xp:0};locked=false;show('lesson');drawQ();
+}
+function distractors(it,field,n){
+  const f=x=>field==='m'?M(x):x.en;
+  const same=L.pool.filter(p=>p.key!==it.key&&f(p)!==f(it));
+  const extra=ALL.filter(p=>p.key!==it.key&&f(p)!==f(it)&&!same.includes(p));
+  const res=pick(same,n);if(res.length<n)res.push(...pick(extra,n-res.length));return res;
+}
+function drawQ(){
+  const q=L.qs[L.i],body=$('qBody');
+  $('qBar').style.width=(L.i/L.qs.length*100)+'%';
+  $('combo').textContent=L.combo>=2?('🔥'+L.combo):'';
+  $('qTitle').textContent=t('qt_'+q.t);$('checkBtn').style.display='none';
+  if(q.t==='meaning'||q.t==='listen'){
+    const it=q.it,opts=shuffle([it,...distractors(it,'m',3)]);
+    body.innerHTML=(q.t==='meaning'
+      ?`<div class="prompt">${visual(it)}<div class="w en">${esc(it.en)}</div>${it.say?`<div class="say">🗣️ ${esc(it.say)}</div>`:''}${canSpeak()?'<button class="spk" id="qSpk" aria-label="listen">🔊</button>':''}</div>`
+      :`<div class="prompt"><button class="spk big" id="qSpk" aria-label="listen">🔊</button><div style="color:var(--muted)">${t('tapAgain')}</div></div>`)
+      +`<div class="opts">${opts.map(o=>`<button class="opt" data-k="${o.key}">${esc(M(o))}</button>`).join('')}</div>`;
+    if($('qSpk'))$('qSpk').onclick=()=>speak(it.en);
+    setTimeout(()=>speak(it.en),250);
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.dataset.k===it.key,b,it));
+  } else if(q.t==='english'){
+    const it=q.it,opts=shuffle([it,...distractors(it,'en',3)]);
+    body.innerHTML=`<div class="prompt">${visual(it)}<div class="w" style="font-size:28px">${esc(M(it))}</div></div>
+      <div class="opts">${opts.map(o=>`<button class="opt en" data-k="${o.key}">${esc(o.en)}</button>`).join('')}</div>`;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{speak(b.textContent);answer(b.dataset.k===it.key,b,it);});
+  } else if(q.t==='match'){
+    const its=q.items,left=shuffle(its),right=shuffle(its);
+    body.innerHTML=`<div class="match">${left.map((o,i)=>`<button class="opt en" data-side="en" data-k="${o.key}">${esc(o.en)}</button><button class="opt" data-side="m" data-k="${right[i].key}">${esc(M(right[i]))}</button>`).join('')}</div>`;
+    let sel=null,done=0,errs=0;
+    body.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(b.classList.contains('gone')||locked)return;
+      if(b.dataset.side==='en')speak(b.textContent);
+      if(!sel){sel=b;b.classList.add('sel');sfx('tap');return;}
+      if(sel===b){b.classList.remove('sel');sel=null;return;}
+      if(sel.dataset.side===b.dataset.side){sel.classList.remove('sel');sel=b;b.classList.add('sel');sfx('tap');return;}
+      const a=sel;sel=null;
+      if(a.dataset.k===b.dataset.k){
+        a.classList.remove('sel');a.classList.add('right');b.classList.add('right');sfx('ok');
+        setTimeout(()=>{a.classList.add('gone');b.classList.add('gone');},350);
+        if(++done===its.length)setTimeout(()=>answer(errs===0,null,null),500);
+      } else {
+        errs++;a.classList.remove('sel');a.classList.add('wrong');b.classList.add('wrong');sfx('bad');
+        setTimeout(()=>{a.classList.remove('wrong');b.classList.remove('wrong');},450);
+      }
+    });
+  } else if(q.t==='build'){
+    const it=q.it,words=it.en.replace(/[?.!,]/g,'').split(' ');
+    const extra=pick(ALL.filter(p=>!p.en.includes(' ')&&!words.includes(p.en)),2).map(p=>p.en);
+    const bank=shuffle([...words,...extra]),ans=[];
+    body.innerHTML=`<div class="prompt">${visual(it)}<div class="w" style="font-size:24px">${esc(M(it))}</div></div>
+      <div class="build-ans" id="bAns"></div><div class="build-bank" id="bBank">${bank.map((w,i)=>`<button class="chip en" data-i="${i}">${esc(w)}</button>`).join('')}</div>`;
+    const redraw=()=>{$('bAns').innerHTML=ans.map((a,j)=>`<button class="chip en" data-j="${j}">${esc(bank[a])}</button>`).join('');
+      $('bBank').querySelectorAll('.chip').forEach(c=>c.classList.toggle('used',ans.includes(+c.dataset.i)));
+      $('checkBtn').style.display=ans.length?'block':'none';};
+    $('bBank').onclick=e=>{const c=e.target.closest('.chip');if(!c||locked)return;ans.push(+c.dataset.i);speak(c.textContent);sfx('tap');redraw();};
+    $('bAns').onclick=e=>{const c=e.target.closest('.chip');if(!c||locked)return;ans.splice(+c.dataset.j,1);sfx('tap');redraw();};
+    $('checkBtn').onclick=()=>{const got=ans.map(a=>bank[a]).join(' ');answer(got.toLowerCase()===words.join(' ').toLowerCase(),null,it);};
+  }
+}
+function answer(ok,btn,it){
+  if(locked)return;locked=true;L.total++;
+  if(btn){$('qBody').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(it&&b.dataset.k===it.key)b.classList.add('right');});if(!ok)btn.classList.add('wrong','shake');}
+  if(ok){
+    L.right++;L.combo++;L.best=Math.max(L.best,L.combo);const gain=10+(L.combo>=3?5:0);L.xp+=gain;
+    if(it)delete S.weak[it.key];sfx('ok');
+    const pr=S.lang==='fu'?T.praise[1]:T.praise[0];
+    fb(true,pr[Math.floor(Math.random()*pr.length)],L.combo>=3?`${t('combo')} ${L.combo} 🔥 +${gain} XP`:`+${gain} XP`);
+  } else {
+    L.combo=0;sfx('bad');if(it)S.weak[it.key]=1;
+    fb(false,t('wrongT'),it?`${t('correctIs')} ${it.en} = ${M(it)}`:t('matchDone'));
+    if(it)setTimeout(()=>speak(it.en),300);
+  }
+  save();
+}
+function fb(good,ti,p){$('fb').className='fb on '+(good?'good':'no');$('fbT').textContent=ti;$('fbP').textContent=p;$('fbBtn').className='btn '+(good?'ok':'bad');}
+$('fbBtn').onclick=()=>{$('fb').className='fb';locked=false;sfx('tap');L.i++;if(L.i<L.qs.length)drawQ();else finish();};
+$('quitBtn').onclick=()=>{$('fb').className='fb';locked=false;stopSpeak();renderHome();show('home');};
+function finish(){
+  const acc=Math.round(L.right/L.total*100),stars=acc>=90?3:acc>=70?2:acc>=50?1:0;
+  addXp(L.xp);let unlockedNew=null;
+  const unit=UNITS.find(u=>u.id===L.uid);
+  if(unit){
+    const prev=S.stars[unit.id]||0;
+    if(stars>prev){
+      const wasLvA2=levelUnlocked('A2');S.stars[unit.id]=stars;
+      if(prev===0){const Lv=levelOf(unit.level),i=Lv.units.indexOf(unit);
+        if(Lv.units[i+1])unlockedNew=N(Lv.units[i+1].name); else if(!wasLvA2&&levelUnlocked('A2'))unlockedNew='A2 🎉';}
+    }
+    save();
+  }
+  $('rStars').innerHTML='⭐'.repeat(stars)+'<span style="opacity:.25">⭐</span>'.repeat(3-stars);
+  $('rXp').textContent='+'+L.xp;$('rAcc').textContent=acc+'%';$('rCombo').textContent=L.best;
+  if(stars>=2){$('rBig').textContent='🏆';$('rTitle').textContent=t('congrats');confetti();sfx('win');}
+  else if(stars===1){$('rBig').textContent='👍';$('rTitle').textContent=t('good');sfx('win');}
+  else{$('rBig').textContent='💪';$('rTitle').textContent=t('close');}
+  $('rMsg').textContent=unlockedNew?`${t('unlockedNew')} ${unlockedNew}`:(stars===0?t('need50'):(unit?'':t('reviewDone')));
+  $('rAgain').style.display='block';show('result');
+}
+$('rHome').onclick=()=>{sfx('tap');renderHome();show(L&&L.fromVideo?'videos':'home');if(L&&L.fromVideo)renderVideos();};
+$('rAgain').onclick=()=>{sfx('tap');const fv=L.fromVideo;startLesson(L.pool,L.uid);L.fromVideo=fv;};
+
+/* review */
+$('reviewBtn').onclick=()=>{
+  const learned=UNITS.filter(u=>unitUnlocked(u)&&((S.stars[u.id]||0)>0||u.items.some(it=>S.seen[it.key]))).flatMap(u=>u.items);
+  if(learned.length<4){toast(t('learnFirst'));return;}
+  const weak=learned.filter(it=>S.weak[it.key]);
+  const pool=[...pick(weak,8),...pick(learned.filter(it=>!S.weak[it.key]),12)].slice(0,12);
+  sfx('tap');startLesson(pool.length>=4?pool:learned,null);
+};
+
+/* =====================================================================
+   SPEAKING PRACTICE
+   ===================================================================== */
+let SP=null;
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+function similar(heard,target){const h=norm(heard),tg=norm(target);if(!h)return false;if(h===tg||h.includes(tg))return true;
+  return 1-lev(h,tg)/Math.max(h.length,tg.length)>=0.75;}
+function startSpeak(pool){SP={items:pick(pool,6),i:0,ok:0,tries:0,busy:false};drawSpeak();show('speakS');}
+function drawSpeak(){
+  const it=SP.items[SP.i];SP.tries=0;
+  $('sBar').style.width=(SP.i/SP.items.length*100)+'%';
+  $('sPrompt').innerHTML=`${visual(it)}<div class="w en">${esc(it.en)}</div>${it.say?`<div class="say">🗣️ ${esc(it.say)}</div>`:''}<div style="color:var(--muted)">${esc(M(it))}</div>${canSpeak()?'<button class="spk" id="sSpk" aria-label="listen">🔊</button>':''}`;
+  if($('sSpk'))$('sSpk').onclick=()=>speak(it.en);
+  $('heard').textContent=canListen()?t('tapMic'):t('micNo');$('micBtn').disabled=!canListen();
+  speak(it.en);
+}
+$('micBtn').onclick=async()=>{
+  if(!SP||SP.busy)return;SP.busy=true;stopSpeak();const it=SP.items[SP.i];
+  try{
+    const res=await listenOnce(()=>{$('micBtn').classList.add('live');$('heard').textContent=t('listening');});
+    $('micBtn').classList.remove('live');
+    const okk=res.some(r=>similar(r,it.en));
+    $('heard').innerHTML=`${t('heardYou')} <b class="en">${esc(res[0]||'...')}</b><br>${okk?t('speakOk'):t('speakNo')}`;
+    if(okk){sfx('ok');addXp(10);SP.ok++;setTimeout(()=>{SP.busy=false;nextSpeak();},1200);return;}
+    sfx('bad');SP.tries++;speak(it.en);
+  }catch(e){$('micBtn').classList.remove('live');$('heard').textContent=e==='na'?t('micNo'):t('micErr');}
+  SP.busy=false;
+};
+function nextSpeak(){SP.i++;if(SP.i<SP.items.length)drawSpeak();else{$('sBar').style.width='100%';toast(t('speakDone')+' ('+SP.ok+'/'+SP.items.length+')');confetti();sfx('win');openUnit(curU);}}
+$('sSkip').onclick=()=>{if(SP&&!SP.busy){sfx('tap');nextSpeak();}};
+
+/* =====================================================================
+   VIDEOS: animated scenes (SVG) + TTS voices + subtitles
+   ===================================================================== */
+function bgSvg(bg){
+  switch(bg){
+    case 'park':return `<rect width="360" height="220" fill="#bfdde6"/><circle cx="300" cy="40" r="22" fill="#f3d98b"/><rect y="150" width="360" height="70" fill="#9cc08c"/>
+      <rect x="168" y="80" width="14" height="74" fill="#8a6a4c"/><circle cx="175" cy="70" r="40" fill="#79a86c"/><circle cx="150" cy="88" r="24" fill="#86b378"/><circle cx="200" cy="90" r="24" fill="#86b378"/>`;
+    case 'shop':return `<rect width="360" height="220" fill="#efdcbc"/><rect x="20" y="30" width="320" height="8" fill="#b49270"/><rect x="20" y="80" width="320" height="8" fill="#b49270"/>
+      ${[30,60,90,120,150,200,230,260,290].map((x,i)=>`<rect x="${x}" y="${i%2?52:48}" width="16" height="${i%2?28:32}" rx="4" fill="${['#7fb4d6','#d68f7f','#9cc08c','#e3c46b'][i%4]}"/><rect x="${x+4}" y="${i%2?100:96}" width="12" height="${i%2?20:24}" rx="3" fill="${['#e3c46b','#7fb4d6','#d68f7f'][i%3]}"/>`).join('')}
+      <rect x="215" y="150" width="145" height="70" fill="#a07b57"/><rect y="200" width="360" height="20" fill="#c9b08f"/>`;
+    case 'stadium':return `<rect width="360" height="220" fill="#2d3b52"/>${[20,340].map(x=>`<rect x="${x-3}" y="10" width="6" height="50" fill="#8892a4"/><circle cx="${x}" cy="12" r="10" fill="#f6eaa8" opacity=".9"/>`).join('')}
+      <rect y="55" width="360" height="70" fill="#465672"/>${Array.from({length:60},(_,i)=>`<circle cx="${8+(i%30)*12}" cy="${70+Math.floor(i/30)*22}" r="4" fill="${['#c9655b','#e3c46b','#7fb4d6','#e8e2d4'][i%4]}"/>`).join('')}
+      <rect y="125" width="360" height="95" fill="#5d9a66"/><line x1="180" y1="125" x2="180" y2="220" stroke="#e8f2e8" stroke-width="3"/><circle cx="180" cy="175" r="26" fill="none" stroke="#e8f2e8" stroke-width="3"/>`;
+    case 'room':return `<rect width="360" height="220" fill="#5f6178"/><rect x="125" y="28" width="110" height="66" rx="6" fill="#2c2f3d"/><rect x="131" y="34" width="98" height="54" rx="3" fill="#86c4d4"/>
+      <circle cx="160" cy="62" r="7" fill="#f0f0f0"/><rect x="190" y="52" width="26" height="20" fill="#5d9a66"/><rect y="168" width="360" height="52" fill="#4a4b5e"/><rect x="0" y="140" width="360" height="30" rx="10" fill="#7b6a8f"/>`;
+    case 'home':return `<rect width="360" height="220" fill="#ecd2ae"/><rect x="140" y="22" width="80" height="70" rx="4" fill="#3a4a66"/><circle cx="195" cy="45" r="11" fill="#f3e6b0"/><rect x="178" y="22" width="4" height="70" fill="#c9a77c"/><rect x="140" y="55" width="80" height="4" fill="#c9a77c"/>
+      <rect y="175" width="360" height="45" fill="#c59f73"/><rect x="150" y="128" width="60" height="8" rx="3" fill="#8f6a47"/><rect x="160" y="136" width="6" height="40" fill="#8f6a47"/><rect x="194" y="136" width="6" height="40" fill="#8f6a47"/>
+      <ellipse cx="180" cy="120" rx="12" ry="9" fill="#c0c4c9"/><path d="M190 118 l12 -6" stroke="#c0c4c9" stroke-width="3"/>`;
+    case 'street':return `<rect width="360" height="220" fill="#cfe3ee"/>${[[0,40,70,'#d7b79a'],[70,70,55,'#bfa58e'],[125,25,60,'#e2c9a6'],[185,55,75,'#c9b09a'],[260,35,100,'#d9c3a8']].map(([x,y,w,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${170-y}" fill="${c}"/>${Array.from({length:4},(_,i)=>`<rect x="${x+10+(i%2)*(w/2)}" y="${y+14+Math.floor(i/2)*30}" width="12" height="16" fill="#7f9bb3"/>`).join('')}`).join('')}
+      <rect y="170" width="360" height="50" fill="#8d9096"/>${[20,90,160,230,300].map(x=>`<rect x="${x}" y="193" width="36" height="5" fill="#e8e2d4"/>`).join('')}`;
+    case 'clinic':return `<rect width="360" height="220" fill="#dfeeea"/><rect x="155" y="25" width="50" height="50" rx="8" fill="#fff"/><rect x="175" y="33" width="10" height="34" fill="#c9655b"/><rect x="163" y="45" width="34" height="10" fill="#c9655b"/>
+      <rect y="175" width="360" height="45" fill="#b9d1cb"/><rect x="140" y="140" width="80" height="14" rx="4" fill="#e8e2d4"/><rect x="144" y="154" width="6" height="24" fill="#9aa"/><rect x="210" y="154" width="6" height="24" fill="#9aa"/>`;
+    case 'school':return `<rect width="360" height="220" fill="#e9e4d2"/><rect x="110" y="20" width="140" height="80" rx="4" fill="#3f6b5a"/><rect x="104" y="96" width="152" height="6" fill="#a8875f"/>
+      <text direction="ltr" x="180" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#f2f0e6" font-family="system-ui,sans-serif">ABC</text><text direction="ltr" unicode-bidi="embed" x="180" y="84" text-anchor="middle" font-size="14" fill="#cfe3d6" font-family="system-ui,sans-serif">Hello!</text>
+      <rect y="175" width="360" height="45" fill="#bfa67f"/><rect x="140" y="150" width="80" height="10" rx="3" fill="#9a7a55"/><rect x="146" y="160" width="6" height="20" fill="#9a7a55"/><rect x="208" y="160" width="6" height="20" fill="#9a7a55"/>`;
+    case 'airport':return `<rect width="360" height="220" fill="#d7e6ee"/><rect x="0" y="10" width="360" height="110" fill="#bcd9ea"/>${[60,120,180,240,300].map(x=>`<rect x="${x}" y="10" width="4" height="110" fill="#9fb3c0"/>`).join('')}
+      <path d="M120 60 l70 -6 l22 -18 l8 0 l-10 20 l30 -2 l8 -8 l6 0 l-4 12 l4 12 l-6 0 l-8 -8 l-30 -2 l10 20 l-8 0 l-22 -18 l-70 -6 z" fill="#f5f7f8"/>
+      <rect y="120" width="360" height="100" fill="#c9c3b6"/><rect x="215" y="148" width="145" height="72" fill="#7f97a8"/><rect x="215" y="148" width="145" height="8" fill="#5d7484"/>`;
+  }
+  return '';
+}
+function charSvg(name,x,id){
+  const c=CAST[name];
+  const hair=c.long?`<path d="M-31 26 Q-34 -12 0 -12 Q34 -12 31 26 L31 60 L-31 60 Z" fill="${c.hair}"/>`:`<path d="M-30 18 Q-30 -10 0 -10 Q30 -10 30 18 Q22 4 0 4 Q-22 4 -30 18 Z" fill="${c.hair}"/>`;
+  return `<g id="${id}" transform="translate(${x},92)"><g class="body">
+    ${c.long?hair:''}
+    <rect x="-34" y="52" width="68" height="80" rx="24" fill="${c.shirt}"/>
+    <rect x="-8" y="42" width="16" height="14" fill="${c.skin}"/>
+    <circle cx="0" cy="22" r="30" fill="${c.skin}"/>
+    ${c.long?`<path d="M-30 18 Q-28 -8 0 -9 Q28 -8 30 18 Q20 2 0 2 Q-20 2 -30 18 Z" fill="${c.hair}"/>`:hair}
+    <circle cx="-11" cy="20" r="3.6" fill="#2a2622"/><circle cx="11" cy="20" r="3.6" fill="#2a2622"/>
+    <circle cx="-18" cy="30" r="4" fill="#e39b8f" opacity=".45"/><circle cx="18" cy="30" r="4" fill="#e39b8f" opacity=".45"/>
+    ${c.stache?'<rect x="-10" y="30" width="20" height="5" rx="2.5" fill="#6d6964"/>':''}
+    <ellipse class="mouth" cx="0" cy="${c.stache?40:37}" rx="6" ry="3.4" fill="#8a3e3a"/>
+  </g></g>`;
+}
+function sceneSvg(v,withTitle){
+  return `<svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(N(v.title))}">${bgSvg(v.bg)}
+    ${charSvg(v.cast[0],95,'chA')}${charSvg(v.cast[1],265,'chB')}
+    ${withTitle?`<rect y="186" width="360" height="34" fill="#000" opacity=".5"/><text x="180" y="209" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${esc(N(v.title))}</text>`:''}</svg>`;
+}
+function renderVideos(){
+  applyLang();
+  $('vlist').innerHTML=VIDEOS.map(v=>`<button class="vcard" data-v="${v.id}">${sceneSvg(v,true)}
+    <div class="play">▶</div><div class="lvl en">${v.lv}</div>${S.watched[v.id]?`<div class="done">${t('watched')}</div>`:''}
+    <div class="info"><div><b>${esc(N(v.title))}</b><br><span>${esc(N(v.sub))}</span></div><span>${v.lines.length} ${t('lines')}</span></div></button>`).join('');
+}
+$('videosBtn').onclick=()=>{sfx('tap');renderVideos();show('videos');};
+$('vlist').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;sfx('tap');openVideo(VIDEOS.find(v=>v.id===b.dataset.v));});
+
+let PV=null;
+function openVideo(v){
+  PV={v,i:0,playing:true,run:0};
+  $('vTitle').textContent='🎬 '+N(v.title);$('stage').innerHTML=sceneSvg(v,false)+'<div class="bubble l" id="bub"></div>';
+  $('vEnd').style.display='none';$('vCC').classList.toggle('off',!S.cc);show('player');playLine();
+}
+async function playLine(){
+  const run=++PV.run,v=PV.v,ln=v.lines[PV.i],who=ln[0];
+  $('vBar').style.width=((PV.i+1)/v.lines.length*100)+'%';
+  $('vPlay').textContent=PV.playing?'⏸':'▶';
+  const b=$('bub');b.className='bubble on '+(who==='A'?'l':'r');b.textContent=ln[1];
+  $('subs').innerHTML=`<div class="e en">${esc(ln[1])}</div>${S.cc?`<div class="d">${esc(S.lang==='fu'?ln[3]:ln[2])}</div>`:''}`;
+  const ch=$(who==='A'?'chA':'chB'),other=$(who==='A'?'chB':'chA');
+  other&&other.classList.remove('talk');
+  if(!PV.playing){ch&&ch.classList.remove('talk');return;}
+  ch&&ch.classList.add('talk');
+  await speak(ln[1],{pitch:CAST[v.cast[who==='A'?0:1]].pitch});
+  if(!PV||run!==PV.run)return;
+  ch&&ch.classList.remove('talk');
+  await new Promise(r=>setTimeout(r,550));
+  if(!PV||run!==PV.run||!PV.playing)return;
+  if(PV.i<v.lines.length-1){PV.i++;playLine();}else endVideo();
+}
+function endVideo(){
+  PV.playing=false;$('vPlay').textContent='▶';$('vEnd').style.display='block';
+  if(!S.watched[PV.v.id]){S.watched[PV.v.id]=1;addXp(15);toast(t('vXp'));}save();
+}
+$('vPlay').onclick=()=>{if(!PV)return;sfx('tap');
+  if(PV.playing){PV.playing=false;PV.run++;stopSpeak();document.querySelectorAll('.talk').forEach(x=>x.classList.remove('talk'));$('vPlay').textContent='▶';}
+  else{if($('vEnd').style.display==='block'){PV.i=0;$('vEnd').style.display='none';}PV.playing=true;playLine();}};
+$('vNext').onclick=()=>{if(!PV)return;stopSpeak();if(PV.i<PV.v.lines.length-1){PV.i++;playLine();}};
+$('vPrev').onclick=()=>{if(!PV)return;stopSpeak();if(PV.i>0)PV.i--;playLine();};
+$('vCC').onclick=()=>{S.cc=!S.cc;save();$('vCC').classList.toggle('off',!S.cc);const ln=PV.v.lines[PV.i];
+  $('subs').innerHTML=`<div class="e en">${esc(ln[1])}</div>${S.cc?`<div class="d">${esc(S.lang==='fu'?ln[3]:ln[2])}</div>`:''}`;};
+$('vAgain').onclick=()=>{PV.i=0;PV.playing=true;$('vEnd').style.display='none';playLine();};
+$('vClose').onclick=()=>{if(PV){PV.run++;PV.playing=false;}stopSpeak();renderVideos();show('videos');};
+$('vQuiz').onclick=()=>{
+  const v=PV.v,pool=v.lines.map((l,i)=>({en:l[1],da:l[2],fu:l[3],say:'',em:'🎬',color:null,key:'vid:'+v.id+':'+i}));
+  startLesson(pool,null);L.fromVideo=true;
+};
+
+/* =====================================================================
+   SETTINGS
+   ===================================================================== */
+function seg(el,opts,cur,fn){$(el).innerHTML=opts.map(([v,l])=>`<button data-v="${v}" class="${String(cur)===String(v)?'sel':''}">${l}</button>`).join('');
+  $(el).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;sfx('tap');fn(b.dataset.v);drawSettings();};}
+function drawSettings(){
+  applyLang();
+  seg('segLang',[['da',t('darija')],['fu',t('fusha')]],S.lang,v=>{S.lang=v;save();scheduleReminder(true);});
+  seg('segTheme',[['auto',t('themeAuto')],['light',t('themeLight')],['dark',t('themeDark')]],S.theme,v=>{S.theme=v;save();applyTheme();});
+  seg('segGoal',[[20,'20'],[40,'40'],[80,'80']],S.goal,v=>{S.goal=+v;save();});
+  $('slowTog').classList.toggle('on',S.slow);$('sfxTog').classList.toggle('on',S.sfx);$('remTog').classList.toggle('on',S.remind);
+  $('rTime').value=S.remindTime;$('icsBox').style.display=(!PL.LocalNotifications&&S.remind)?'block':'none';
+}
+$('setBtn').onclick=()=>{sfx('tap');drawSettings();show('settings');};
+$('slowTog').onclick=()=>{S.slow=!S.slow;save();drawSettings();speak('Hello, how are you?');};
+$('sfxTog').onclick=()=>{S.sfx=!S.sfx;save();drawSettings();sfx('tap');};
+$('remTog').onclick=()=>{S.remind=!S.remind;save();drawSettings();scheduleReminder(false);};
+$('rTime').onchange=()=>{S.remindTime=$('rTime').value||'20:00';save();if(S.remind)scheduleReminder(false);};
+$('icsBtn').onclick=()=>downloadIcs();
+$('testVoice').onclick=()=>{if(canSpeak())speak('Hello! Welcome to Yallah English.').then(()=>speak(S.lang==='fu'?'مرحباً بك':'مرحبا بيك',{lang:S.lang==='fu'?'ar-SA':'ar-MA'}));else toast(t('noVoice'));};
+$('resetBtn').onclick=()=>{const b=$('resetBtn');
+  if(!b._sure){b._sure=true;b.textContent=t('resetSure');setTimeout(()=>{b._sure=false;b.textContent=t('reset');},3000);return;}
+  const keep={lang:S.lang,theme:S.theme,onboarded:true,remind:S.remind,remindTime:S.remindTime};
+  S=Object.assign({},DEF,keep);save();b._sure=false;b.textContent=t('reset');renderHome();show('home');toast(t('resetDone'));};
+
+/* =====================================================================
+   BACK BUTTON (Android hardware back via Capacitor / browser)
+   ===================================================================== */
+function goBack(){
+  stopSpeak();stopExplainAudio();
+  switch(curScreen){
+    case 'home':case 'welcome':return false;
+    case 'lesson':$('quitBtn').click();return true;
+    case 'learn':case 'explain':case 'speakS':openUnit(curU);return true;
+    case 'player':$('vClose').click();return true;
+    default:renderHome();show('home');return true;
+  }
+}
+window.goBack=goBack;
+window.EQ={get L(){return L;},get S(){return S;},save,UNITS};
+try{if(PL.App)PL.App.addListener('backButton',()=>{if(!goBack())PL.App.exitApp();});}catch(e){}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+applyTheme();applyLang();
+if(S.onboarded){renderHome();show('home');if(S.remind)scheduleReminder(true);}
+else{show('welcome');document.querySelector(`.lang[data-lang="${S.lang}"]`).classList.add('sel');}
+try{if(!CAP&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+}
+</script>
+</body>
+</html>

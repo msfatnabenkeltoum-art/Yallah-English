@@ -1,0 +1,11 @@
+{
+  "appId": "com.nabda.yallahenglish",
+  "appName": "Yallah English",
+  "webDir": "www",
+  "backgroundColor": "#f5f1e8",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#2f8f83"
+    }
+  }
+}
